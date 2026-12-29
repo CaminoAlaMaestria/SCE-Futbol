@@ -16,4 +16,4 @@ Vídeos de intro, campeones y descenso de las temporadas 1 y 2 aportados por Raf
 
 ## Assets
 
-Los vídeos y pósters van en la carpeta `assets/` (intro, campeones y descenso de las temporadas 1 y 2, con sus pósters, más el estadio). Están guardados en la carpeta «SCE Fútbol - assets» del Google Drive de Rafa; para que el juego funcione desde este repo hay que meterlos en `assets/` con esos mismos nombres de archivo.
+Los vídeos y pósters van en la carpeta `assets/` (intro, campeones y descenso de las temporadas 1 y 2, con sus pósters, más el estadio). Están guardados en la carpeta «SCE Fútbol» del Google Drive de Rafa; para que el juego funcione desde este repo hay que meterlos en `assets/` con esos mismos nombres de archivo.
