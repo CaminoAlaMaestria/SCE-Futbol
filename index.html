@@ -1781,7 +1781,7 @@ function renderPreMatch(s, c){
   document.getElementById('pmPlay').addEventListener('click', ()=>{ startArcade.confirmed = true; startArcade(s, c, 'arcade'); });
   document.getElementById('pmMenu').addEventListener('click', renderCh1Hub);
   document.getElementById('pmControls').addEventListener('click', ()=>{
-    document.getElementById('pmNote').textContent = 'Joystick para moverte · Con balón TIRO/PASE · Sin balón ENTRADA (puede ser falta) y PRESIÓN (roba sin falta) · CORRE mantenido para esprintar. En ordenador: flechas/WASD + Z pase, X tiro, Shift corre.';
+    document.getElementById('pmNote').textContent = 'Joystick para moverte · Con balón PASE pasa fuerte y TIRO mantenido carga el tiro (suelta para disparar) · Sin balón ENTRADA (puede ser falta) y PRESIÓN (roba sin falta) · CORRE mantenido para esprintar. En ordenador: flechas/WASD + Z pase, X tiro, Shift corre.';
   });
 }
 function startArcade(s, c, mode){
@@ -1827,7 +1827,7 @@ function startArcade(s, c, mode){
       <button class="btn" id="arcSpeed">Velocidad ×1</button>
       <button class="btn red" id="arcExit">${mode==='watch' ? 'Saltar al final' : 'Salir'}</button>
     </div>
-    ${mode==='arcade' ? '<p class="section-note" style="color:#d7e4fb">Joystick para moverte (o flechas/WASD). Con balón: TIRO dispara y PASE pasa. Sin balón: ENTRADA roba rápido pero puede ser falta, y PRESIÓN manda a tus compañeros a robar sin falta. CORRE mantenido para esprintar. Atacas hacia arriba.</p>' : ''}`;
+    ${mode==='arcade' ? '<p class="section-note" style="color:#d7e4fb">Joystick para moverte (o flechas/WASD). Con balón: PASE pasa fuerte; TIRO mantenido carga la potencia y al soltar dispara. Sin balón: ENTRADA roba rápido pero puede ser falta, y PRESIÓN manda a tus compañeros a robar sin falta. CORRE mantenido para esprintar. Atacas hacia arriba.</p>' : ''}`;
 
   const mkPlayers = (team, side) => { // side: 'user' defiende abajo; 'rival' defiende arriba
     const xi = cpuXI(team);
@@ -1853,7 +1853,7 @@ function startArcade(s, c, mode){
     scorers:[], joy:{x:0,y:0,active:false}, keys:{}, controlled:null, over:false, raf:0, lastTs:0,
     bannerSub:'', cam:{x:PW/2,y:PH/2}, power:1, sprint:false, pressureT:0, btnMode:'', mins: mode==='arcade'?arcadeCfg.mins:2.5, round:Math.min(c.round,38),
     rivalMain: similar ? rivalTeam.c2 : rivalTeam.c1, rivalAlt: similar ? rivalTeam.c1 : rivalTeam.c2,
-    passTarget:null,
+    passTarget:null, shotCharge:null, tackleCd:0, fxText:'', fxT:0, pressers:[],
   };
   kickoff('user');
   arcade.banner = '¡A JUGAR!'; arcade.bannerSub = ''; arcade.bannerT = 1.4; arcade.freeze = 1.0;
@@ -1953,10 +1953,19 @@ function bindArcadeControls(){
   base.addEventListener('pointercancel', joyEnd);
   const press = (id, fn)=>{
     const el = document.getElementById(id);
-    el.addEventListener('pointerdown', e=>{ e.preventDefault(); fn(); });
+    el.addEventListener('pointerdown', e=>{ e.preventDefault(); el.classList.add('held'); fn(); });
+    const off = ()=>el.classList.remove('held');
+    el.addEventListener('pointerup', off);
+    el.addEventListener('pointercancel', off);
+    el.addEventListener('pointerleave', off);
   };
   press('btnPass', ()=>userPass());
-  press('btnShoot', ()=>userShootOrTackle());
+  const shootBtn = document.getElementById('btnShoot');
+  shootBtn.addEventListener('pointerdown', e=>{ e.preventDefault(); shootBtn.classList.add('held'); userShootDown(); });
+  const shootUp = ()=>{ shootBtn.classList.remove('held'); userShootUp(); };
+  shootBtn.addEventListener('pointerup', shootUp);
+  shootBtn.addEventListener('pointercancel', shootUp);
+  shootBtn.addEventListener('pointerleave', shootUp);
   const runBtn = document.getElementById('btnRun');
   if (runBtn){
     const on = e=>{ e.preventDefault(); A.sprint = true; runBtn.classList.add('held'); };
@@ -1969,10 +1978,10 @@ function bindArcadeControls(){
   window.onkeydown = (e)=>{
     A.keys[e.key.toLowerCase()] = true;
     if (e.key==='z' || e.key==='Z') userPass();
-    if (e.key==='x' || e.key==='X') userShootOrTackle();
+    if ((e.key==='x' || e.key==='X') && !e.repeat) userShootDown();
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
   };
-  window.onkeyup = (e)=>{ A.keys[e.key.toLowerCase()] = false; };
+  window.onkeyup = (e)=>{ A.keys[e.key.toLowerCase()] = false; if (e.key==='x' || e.key==='X') userShootUp(); };
 }
 function joyVector(){
   const A = arcade;
@@ -1985,35 +1994,77 @@ function joyVector(){
   if (m>1){ x/=m; y/=m; }
   return {x,y,m:Math.min(1,m)};
 }
+function fx(text){ const A = arcade; A.fxText = text; A.fxT = 0.9; }
 function userPass(){
   const A = arcade; if (!A || A.paused || A.freeze>0) return;
   const owner = A.ball.owner;
   if (!owner || owner.side!=='user'){
-    // PRESIÓN: los compañeros más cercanos van a por el balón. Roba sin falta,
-    // más lento y seguro que la entrada.
-    A.pressureT = 1.6;
+    // PRESIÓN: los dos compañeros más cercanos (sin contar el controlado)
+    // van a por el balón y roban sin falta. Dura 3 s y se ve en pantalla.
+    A.pressureT = 3.0;
+    A.pressers = A.players.filter(p=>p.side==='user' && p.pos!=='POR' && p!==A.controlled)
+      .sort((a,b)=>dist(a,A.ball)-dist(b,A.ball)).slice(0,2);
+    fx('¡PRESIÓN!');
+    arcadeBeep(520,0.12,'square');
     return;
   }
   doPass(owner, joyVector());
 }
-function userShootOrTackle(){
+function userShootDown(){
   const A = arcade; if (!A || A.paused || A.freeze>0) return;
   const owner = A.ball.owner;
-  if (owner && owner.side==='user'){ doShoot(owner, joyVector().x); return; }
-  const me = A.controlled; if (!me) return;
-  // Entrada a robar
-  me.x += Math.cos(me.face)*0.9; me.y += Math.sin(me.face)*0.9;
-  if (owner && owner.side==='rival' && dist(me,owner) < 2.0){
-    if (Math.random() < 0.35 + (me.level-owner.level)/120){
+  if (owner && owner.side==='user'){
+    // Empieza a cargar el tiro: cuanto más tiempo pulsado, más fuerte
+    A.shotCharge = 0;
+    return;
+  }
+  userTackle();
+}
+function userShootUp(){
+  const A = arcade; if (!A || A.shotCharge === null) return;
+  const charge = A.shotCharge; A.shotCharge = null;
+  if (A.paused || A.freeze>0) return;
+  const owner = A.ball.owner;
+  if (owner && owner.side==='user') doShoot(owner, joyVector().x, charge);
+}
+function userTackle(){
+  const A = arcade; if (!A || A.paused || A.freeze>0 || A.tackleCd>0) return;
+  A.tackleCd = 0.7;
+  // Si el controlado está lejos del balón, entra el compañero más cercano
+  let me = A.controlled;
+  const nearest = A.players.filter(p=>p.side==='user' && p.pos!=='POR')
+    .sort((a,b)=>dist(a,A.ball)-dist(b,A.ball))[0];
+  if (!me || dist(me,A.ball) > 14) { me = nearest; A.controlled = me; }
+  if (!me) return;
+  const owner = A.ball.owner;
+  const target = owner && owner.side==='rival' ? owner : A.ball;
+  // Entrada: salto hacia el balón, se ve el desplazamiento
+  const dx = target.x-me.x, dy = target.y-me.y, d0 = Math.hypot(dx,dy) || 1;
+  const lunge = Math.min(1.9, Math.max(0, d0-0.8));
+  me.x = clamp(me.x + dx/d0*lunge, 0.8, PW-0.8);
+  me.y = clamp(me.y + dy/d0*lunge, 0.8, PH-0.8);
+  me.face = Math.atan2(dy,dx);
+  me.slideT = 0.35;
+  fx('¡ENTRADA!');
+  if (owner && owner.side==='rival' && dist(me,owner) < 3.4){
+    const pWin = clamp(0.68 + (me.level-owner.level)/160, 0.45, 0.88);
+    if (Math.random() < pWin){
       A.ball.owner = me; A.ball.lastTouch = me; A.ball.shotBy=null; A.passTarget=null;
-      owner.kickCd = 0.8;
-    } else if (Math.random() < 0.22){
+      A.controlled = me; owner.kickCd = 0.9;
+      fx('¡ROBADO!');
+      arcadeBeep(740,0.14,'square');
+    } else if (dist(me,owner) < 2.3 && Math.random() < 0.30){
       A.banner = '¡FALTA!'; A.bannerSub = 'Tiro libre para ' + A.rivalTeam.name;
       A.bannerT = 1.6; A.freeze = 1.4; arcadeBeep(1560,0.2);
       me.kickCd = 1.2;
+    } else {
+      // No roba pero le mueve el balón: queda suelto cerca
+      A.ball.owner = null; A.ball.shotBy = null; A.ball.lastTouch = me; A.passTarget = null;
+      A.ball.vx = dx/d0*6; A.ball.vy = dy/d0*6;
+      owner.kickCd = 0.5;
     }
-  } else if (!owner && dist(me,A.ball) < 2.0){
-    A.ball.owner = me; A.ball.lastTouch = me;
+  } else if (!owner && dist(me,A.ball) < 3.2){
+    A.ball.owner = me; A.ball.lastTouch = me; A.controlled = me;
   }
 }
 function dist(a,b){ return Math.hypot(a.x-b.x, a.y-b.y); }
@@ -2037,24 +2088,26 @@ function doPass(owner, dir){
     if (score > best){ best = score; target = m; }
   }
   if (!target) return;
-  const lead = 0.55;
+  const lead = 0.35;
   const tx = target.x + target.vx*lead, ty = target.y + target.vy*lead;
   const d = Math.hypot(tx-owner.x, ty-owner.y);
-  const sp = clamp(9 + d*0.55, 10, 24);
+  const sp = clamp(17 + d*0.95, 19, 36); // pase con fuerza, que no se quede corto
   A.ball.owner = null; A.ball.shotBy = null; A.ball.lastTouch = owner;
   A.ball.x = owner.x; A.ball.y = owner.y;
   A.ball.vx = (tx-owner.x)/d*sp; A.ball.vy = (ty-owner.y)/d*sp;
   A.passTarget = target;
   owner.kickCd = 0.5;
 }
-function doShoot(owner, aimX){
+function doShoot(owner, aimX, charge){
+  if (charge === undefined || charge === null) charge = 0.35 + Math.random()*0.35; // IA
   const A = arcade;
   const goalY = owner.side==='user' ? 0 : PH;
   const post = 3.66;
   const corner = (aimX && Math.abs(aimX)>0.25) ? Math.sign(aimX) : (Math.random()<0.5?-1:1);
-  const tx = PW/2 + corner*(post-0.5) + (Math.random()*2-1)*(1.6 - owner.level/70);
+  const spread = Math.max(0.3, 0.7 + charge*1.7 - owner.level/80); // a más carga, menos precisión
+  const tx = PW/2 + corner*(post-0.5) + (Math.random()*2-1)*spread;
   const d = Math.hypot(tx-owner.x, goalY-owner.y);
-  const sp = clamp(17 + owner.level/6, 19, 30);
+  const sp = clamp(16 + charge*21 + owner.level/14, 17, 40); // toque flojo, mantenido fuerte
   A.ball.owner = null; A.ball.shotBy = owner; A.ball.lastTouch = owner;
   A.ball.x = owner.x; A.ball.y = owner.y;
   A.ball.vx = (tx-owner.x)/d*sp; A.ball.vy = (goalY-owner.y)/d*sp;
@@ -2070,6 +2123,12 @@ function stepArcade(dt){
   if (A.clock >= 90){ endArcade(false); return; }
   const ball = A.ball, owner = ball.owner;
   if (A.pressureT > 0) A.pressureT -= dt;
+  if (A.tackleCd > 0) A.tackleCd -= dt;
+  if (A.fxT > 0) A.fxT -= dt;
+  if (A.shotCharge !== null){
+    if (!owner || owner.side!=='user') A.shotCharge = null; // perdió el balón cargando
+    else A.shotCharge = Math.min(1, A.shotCharge + dt/1.3); // carga completa en ~1,3 s
+  }
   const sprinting = A.mode==='arcade' && (A.sprint || A.keys['shift']) && A.power > 0.02;
   A.sprinting = sprinting;
   A.power = clamp(A.power + (sprinting ? -dt*0.22 : dt*0.13), 0, 1);
@@ -2077,7 +2136,7 @@ function stepArcade(dt){
   // Jugador controlado por el usuario
   if (A.mode==='arcade'){
     if (owner && owner.side==='user') A.controlled = owner;
-    else if (!A.controlled || A.controlled.side!=='user' || dist(A.controlled, ball) > 26){
+    else if (!A.controlled || A.controlled.side!=='user' || dist(A.controlled, ball) > 15){
       A.controlled = A.players.filter(p=>p.side==='user' && p.pos!=='POR')
         .sort((a,b)=>dist(a,ball)-dist(b,ball))[0];
     }
@@ -2099,7 +2158,7 @@ function stepArcade(dt){
     } else if (p === owner){
       if (isControlled){
         const j = joyVector();
-        const boost = A.sprinting ? 1.5 : (j.m>0.92?1.15:1);
+        const boost = (A.sprinting ? 1.5 : (j.m>0.92?1.15:1)) * (A.shotCharge!==null ? 0.4 : 1);
         p.vx = j.x * (5.4 + p.level/22) * boost;
         p.vy = j.y * (5.4 + p.level/22) * boost;
         if (j.m > 0.15) p.face = Math.atan2(j.y, j.x);
@@ -2126,12 +2185,13 @@ function stepArcade(dt){
       const mates = A.players.filter(q=>q.side===p.side && q.pos!=='POR')
         .sort((a,b)=>dist(a,owner)-dist(b,owner));
       const rank = mates.indexOf(p);
-      if (A.mode==='arcade' && p.side==='user' && A.pressureT > 0 && rank <= 1 && p !== A.controlled){
+      if (A.mode==='arcade' && p.side==='user' && A.pressureT > 0 && A.pressers.includes(p)){
         // Presión: ir al dueño del balón y robar sin hacer falta
-        tx = owner.x; ty = owner.y; speed = 7.0 + p.level/28;
-        if (dist(p,owner) < 1.8 && p.kickCd<=0 && Math.random() < dt*1.1){
+        tx = owner.x; ty = owner.y; speed = 8.8 + p.level/30;
+        if (dist(p,owner) < 2.2 && p.kickCd<=0 && Math.random() < dt*2.4){
           ball.owner = p; ball.lastTouch = p; ball.shotBy = null; A.passTarget = null;
-          owner.kickCd = 0.9; A.pressureT = 0;
+          owner.kickCd = 0.9; A.pressureT = 0; A.pressers = [];
+          fx('¡ROBADO!');
         }
       } else if (rank === 0 && !(A.mode==='arcade' && p.side==='user')){
         tx = owner.x; ty = owner.y; speed = 6.6 + p.level/30;
@@ -2183,7 +2243,7 @@ function stepArcade(dt){
     // El portero rival puede robar si el delantero se le echa encima
   } else {
     ball.x += ball.vx*dt; ball.y += ball.vy*dt;
-    const fr = Math.pow(0.32, dt); ball.vx *= fr; ball.vy *= fr;
+    const fr = Math.pow(0.45, dt); ball.vx *= fr; ball.vy *= fr;
     const speed = Math.hypot(ball.vx, ball.vy);
     // Recepción / intercepción / parada
     for (const p of A.players){
@@ -2201,11 +2261,15 @@ function stepArcade(dt){
         }
         break;
       }
-      if (d < 1.25 && speed < 15){
+      if (A.passTarget === p && d < 2.1){ // el destinatario controla el pase fuerte
         ball.owner = p; ball.lastTouch = p; ball.shotBy = null; A.passTarget = null;
         break;
       }
-      if (d < 0.95 && speed >= 15 && !isShot && Math.random() < 0.5){
+      if (d < 1.35 && speed < 17){
+        ball.owner = p; ball.lastTouch = p; ball.shotBy = null; A.passTarget = null;
+        break;
+      }
+      if (d < 0.9 && speed >= 17 && !isShot && Math.random() < 0.35){
         ball.owner = p; ball.lastTouch = p; A.passTarget = null;
         break;
       }
@@ -2419,6 +2483,40 @@ function drawArcade(){
   ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); ctx.arc(X(A.ball.x), Y(A.ball.y), S*0.16, 0, Math.PI*2);
   ctx.fillStyle = '#222'; ctx.fill();
+  // Entrada / presión en curso: anillos visibles sobre los jugadores
+  for (const p of A.players){
+    const pressing = A.pressureT > 0 && A.pressers.includes(p);
+    if (pressing || (p.slideT && p.slideT > 0)){
+      if (p.slideT > 0) p.slideT -= 1/60;
+      ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y)+S*0.35, S*1.05, S*0.42, 0, 0, Math.PI*2);
+      ctx.strokeStyle = pressing ? '#ff8c1a' : '#ffe600'; ctx.lineWidth = 4; ctx.stroke();
+      if (pressing){
+        ctx.font = '800 34px "Barlow Condensed", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ff8c1a'; ctx.fillText('!', X(p.x), Y(p.y) - S*3.6);
+      }
+    }
+  }
+  // Aviso corto de acción (¡ENTRADA!, ¡PRESIÓN!, ¡ROBADO!)
+  if (A.fxT > 0 && A.fxText && A.bannerT <= 0){
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'italic 800 52px "Barlow Condensed", sans-serif';
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    ctx.strokeText(A.fxText, cv.width/2, cv.height*0.30);
+    ctx.fillStyle = '#ffe600'; ctx.fillText(A.fxText, cv.width/2, cv.height*0.30);
+  }
+  // Barra de carga del tiro (abajo, centrada) mientras se mantiene TIRO
+  if (A.shotCharge !== null && A.shotCharge !== undefined){
+    const bw = cv.width*0.62, bx = (cv.width-bw)/2, by = cv.height - 54;
+    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(bx-4, by-26, bw+8, 52);
+    ctx.font = '800 24px "Barlow Condensed", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff'; ctx.fillText('POTENCIA DEL TIRO', cv.width/2, by-12);
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(bx, by+2, bw, 16);
+    const ch = A.shotCharge;
+    ctx.fillStyle = ch > 0.8 ? '#ff2a1a' : ch > 0.45 ? '#ff8c1a' : '#3ddc3d';
+    ctx.fillRect(bx, by+2, bw*ch, 16);
+  }
   // Barra de potencia (izquierda, segmentada)
   const barX = 10, barY = 90, barH = cv.height*0.52, segs = 24;
   ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(barX-3, barY-3, 16, barH+6);
