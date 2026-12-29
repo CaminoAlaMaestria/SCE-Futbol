@@ -639,11 +639,13 @@ function slot(){
 }
 function peekSlot(i){ return DB.slots[i]; }
 function ch2Unlocked(s){ return s && (s.titles >= 3 || (s.playerName||'').trim().toUpperCase() === 'RAFA'); }
-/* Capítulo 3: la temporada 3 de la saga, en su propio GitHub. Al ganar 3
-   ligas en el Capítulo 2 aparece su acceso en la portada y en el despacho
-   y el botón lleva directo a jugarla. */
+/* Capítulo 3: la temporada 3 de la saga, en su propio GitHub. Su botón se
+   ve siempre en la portada, bloqueado con el progreso x/3 hasta ganar 3
+   ligas en el Capítulo 2; al desbloquearlo (o con RAFA1) lleva directo a
+   jugarla. */
 const CHAPTER3_URL = 'https://caminoalamaestria.github.io/SCE-FUTBOL-3/';
 function ch3Unlocked(s){ return !!(s && (s.titles2 || 0) >= 3); }
+function ch3Access(s){ return ch3Unlocked(s) || isRafa1(s); }
 /* Suma la liga del Capítulo 2 si la temporada terminó con tu equipo campeón
    y aún no estaba contada (vale igual ganándola jugando que con el botón
    RAFA1, y una temporada ya terminada como campeón antes de este contador
@@ -898,8 +900,8 @@ function confirmModal(title, text, okLabel, onOk){
 
 /* ---------- Portada ---------- */
 let menuOpen = false;
-/* Acceso al Capítulo 3 (aparece al ganar 3 ligas en el Capítulo 2):
-   lleva directo a la temporada 3. */
+/* Acceso al Capítulo 3: siempre visible en la portada; desbloqueado (o
+   con RAFA1) lleva directo a la temporada 3. */
 function openChapter3(){
   if (CHAPTER3_URL){ window.open(CHAPTER3_URL, '_blank', 'noopener'); return; }
   openModal(`<div class="titlebar">Capítulo 3</div>
@@ -944,9 +946,13 @@ function renderCover(){
           ? (ch2 ? 'Gestión · jornada '+Math.min(ch2.round,38)+' de 38 con '+esc(teamById(s,ch2.teamId).name)+' · ligas ganadas: '+(s.titles2||0)+'/3' : 'Gestión estilo 2.0 · despacho, fichajes y caja · gana 3 ligas y abres el Capítulo 3')
           : 'Gana 3 ligas en el Capítulo 1 para desbloquearlo ('+s.titles+'/3)'}</small>
       </button>
-      ${ch3Unlocked(s) ? `<button class="btn green chapter-btn" id="goCh3">Capítulo 3
-        <small>🏆 Abierto con tus 3 ligas del Capítulo 2 · juega la temporada 3</small>
-      </button>` : ''}
+      <button class="btn ${ch3Access(s)?'green':'dark'} chapter-btn" id="goCh3">Capítulo 3 ${ch3Access(s)?'':'🔒'}
+        <small>${ch3Unlocked(s)
+          ? '🏆 Abierto con tus 3 ligas del Capítulo 2 · juega la temporada 3'
+          : isRafa1(s)
+            ? 'Temporada 3 · abierto para RAFA1 · ligas del Capítulo 2: '+(s.titles2||0)+'/3'
+            : 'Temporada 3 · gana 3 ligas en el Capítulo 2 para desbloquearlo ('+(s.titles2||0)+'/3)'}</small>
+      </button>
       <button class="btn dark chapter-btn" id="goHistory" style="font-size:1.7rem">Historia de la Liga
         <small>Primera División · gana ligas y desbloquea temporadas · resultados, pichichis y voz</small>
       </button>
@@ -983,8 +989,11 @@ function renderCover(){
     if (!s2.ch2) renderTeamSelect(2);
     else renderCh2Hub();
   });
-  const goCh3 = document.getElementById('goCh3');
-  if (goCh3) goCh3.addEventListener('click', openChapter3);
+  document.getElementById('goCh3').addEventListener('click', ()=>{
+    const s2 = slot();
+    if (!ch3Access(s2)){ toast('Capítulo 3 bloqueado: gana 3 ligas en el Capítulo 2 ('+(s2.titles2||0)+'/3)'); return; }
+    openChapter3();
+  });
   document.getElementById('goHistory').addEventListener('click', ()=>renderHistory(histIdx));
   document.getElementById('goImport').addEventListener('click', ()=>renderImport());
   const rafa1Cover = document.getElementById('rafa1WinCover');
