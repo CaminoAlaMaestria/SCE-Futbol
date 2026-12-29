@@ -531,11 +531,17 @@ function toast(msg){ document.querySelectorAll('.toast').forEach(e=>e.remove());
 
 /* Botones +/− : un toque un paso, manteniendo sigue hasta soltar (acelerando) */
 function bindHold(el, fn){
-  let t1=null, t2=null, delay=170;
-  const step=()=>{ fn(); delay=Math.max(28, delay*0.82); t2=setTimeout(step, delay); };
-  const start=(e)=>{ e.preventDefault(); fn(); delay=170; t1=setTimeout(step, 380); };
-  const stop=()=>{ clearTimeout(t1); clearTimeout(t2); t1=t2=null; };
-  el.addEventListener('pointerdown', start);
+  if (!el) return;
+  let t1=null, t2=null, delay=170, activo=false;
+  const step=()=>{ if (!activo){ stop(); return; }
+    fn(); delay=Math.max(28, delay*0.82); t2=setTimeout(step, delay); };
+  const start=(e)=>{ e.preventDefault(); if (activo) return; activo=true;
+    fn(); delay=170; t1=setTimeout(step, 380); };
+  const stop=()=>{ activo=false; clearTimeout(t1); clearTimeout(t2); t1=t2=null;
+    window.removeEventListener('pointerup', stop);
+    window.removeEventListener('pointercancel', stop); };
+  el.addEventListener('pointerdown', e=>{ window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop); start(e); });
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev, stop));
   el.addEventListener('contextmenu', e=>e.preventDefault());
 }
