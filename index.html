@@ -639,11 +639,10 @@ function slot(){
 }
 function peekSlot(i){ return DB.slots[i]; }
 function ch2Unlocked(s){ return s && (s.titles >= 3 || (s.playerName||'').trim().toUpperCase() === 'RAFA'); }
-/* Capítulo 3: será otro juego de la saga (otro GitHub). Al ganar 3 ligas en
-   el Capítulo 2 aparece su acceso en la portada y en el despacho; cuando el
-   juego exista, basta rellenar CHAPTER3_URL con su enlace y el botón irá
-   directo a él. De momento, sin enlace, avisa de que es la próxima entrega. */
-const CHAPTER3_URL = '';
+/* Capítulo 3: la temporada 3 de la saga, en su propio GitHub. Al ganar 3
+   ligas en el Capítulo 2 aparece su acceso en la portada y en el despacho
+   y el botón lleva directo a jugarla. */
+const CHAPTER3_URL = 'https://caminoalamaestria.github.io/SCE-FUTBOL-3/';
 function ch3Unlocked(s){ return !!(s && (s.titles2 || 0) >= 3); }
 /* Suma la liga del Capítulo 2 si la temporada terminó con tu equipo campeón
    y aún no estaba contada (vale igual ganándola jugando que con el botón
@@ -899,9 +898,8 @@ function confirmModal(title, text, okLabel, onOk){
 
 /* ---------- Portada ---------- */
 let menuOpen = false;
-/* Acceso al Capítulo 3 (aparece al ganar 3 ligas en el Capítulo 2).
-   Cuando el juego exista, CHAPTER3_URL llevará su enlace y este botón
-   irá directo a él; mientras tanto, avisa de que es la próxima entrega. */
+/* Acceso al Capítulo 3 (aparece al ganar 3 ligas en el Capítulo 2):
+   lleva directo a la temporada 3. */
 function openChapter3(){
   if (CHAPTER3_URL){ window.open(CHAPTER3_URL, '_blank', 'noopener'); return; }
   openModal(`<div class="titlebar">Capítulo 3</div>
@@ -947,7 +945,7 @@ function renderCover(){
           : 'Gana 3 ligas en el Capítulo 1 para desbloquearlo ('+s.titles+'/3)'}</small>
       </button>
       ${ch3Unlocked(s) ? `<button class="btn green chapter-btn" id="goCh3">Capítulo 3
-        <small>🏆 Abierto con tus 3 ligas del Capítulo 2 · próxima entrega de la saga</small>
+        <small>🏆 Abierto con tus 3 ligas del Capítulo 2 · juega la temporada 3</small>
       </button>` : ''}
       <button class="btn dark chapter-btn" id="goHistory" style="font-size:1.7rem">Historia de la Liga
         <small>Primera División · gana ligas y desbloquea temporadas · resultados, pichichis y voz</small>
@@ -1057,7 +1055,7 @@ function openHelp(){
       <h3>Capítulo 1 · Arcade</h3>
       <p>Liga de 20 equipos y 38 jornadas. Tu partido se juega en cenital con el joystick y los botones Pase y Tiro, se ve en modo Visionado o se resuelve al instante en modo Resultado. Gana 3 ligas para abrir el Capítulo 2.</p>
       <h3>Capítulo 2 · Gestión</h3>
-      <p>Despacho estilo 2.0, con los botones en dibujos estilo Ghibli de cada apartado, cada uno con su nombre debajo: alineación (pudiendo meter a no convocados), tácticas, fichajes, ventas, caja y decisiones económicas. La taquilla y las vallas solo se cobran en casa; si te pasas con los precios, la afición y los anunciantes huyen, y tu puesto en la clasificación bonifica arriba y penaliza abajo. Gana 3 ligas en el Capítulo 2 y se abrirá el Capítulo 3, la próxima entrega de la saga.</p>
+      <p>Despacho estilo 2.0, con los botones en dibujos estilo Ghibli de cada apartado, cada uno con su nombre debajo: alineación (pudiendo meter a no convocados), tácticas, fichajes, ventas, caja y decisiones económicas. La taquilla y las vallas solo se cobran en casa; si te pasas con los precios, la afición y los anunciantes huyen, y tu puesto en la clasificación bonifica arriba y penaliza abajo. Gana 3 ligas en el Capítulo 2 y se abrirá el Capítulo 3, la temporada 3 de la saga.</p>
       <h3>Historia de la Liga</h3>
       <p>En la portada tienes el apartado de historia, con las temporadas de Primera División de la 1928-29 a la 2025-26: podio, puntos, pichichi y su equipo, novedades de cada año, narración en voz y enlaces a las fuentes, que solo se ven en las temporadas ya desbloqueadas. Se desbloquea poco a poco con la regla 3+3+4: cada liga que ganes abre 3 años de historia y la tercera de cada capítulo abre 4, 10 años por temporada, además de opciones extra como el buscador, el palmarés o la descarga de datos. Cada año trae también los campeones de Copa del Rey, Copa de Europa, Recopa y Copa de la UEFA. El archivo histórico va separado del juego, preparado para vivir en su propio GitHub y no saturarlo.</p>
       <h3>Importar escudos y jugadores</h3>
@@ -2887,7 +2885,7 @@ function renderCh2Hub(){
       <p style="color:#1a1a1a;font-weight:700;text-align:center;margin:.2rem .7rem .6rem">🏆 Ligas ganadas en el Capítulo 2: ${s.titles2||0}/3${ch3Unlocked(s) ? ' · Capítulo 3 abierto' : ' · gana 3 y se abre el Capítulo 3'}</p>
       ${ch3Unlocked(s) ? `<div style="margin:.7rem">
         <button class="btn green big" id="goCh3Hub">Capítulo 3 ▶</button>
-        <p style="color:#1a1a1a;font-weight:600;text-align:center;margin:.45rem 0 0">Abierto con tus 3 ligas del Capítulo 2 · próxima entrega de la saga.</p>
+        <p style="color:#1a1a1a;font-weight:600;text-align:center;margin:.45rem 0 0">Abierto con tus 3 ligas del Capítulo 2 · juega la temporada 3.</p>
       </div>` : ''}
       ${isRafa1(s) ? `<div style="margin:.7rem">
         <button class="btn red big" id="rafa1WinCh2">🏆 ${c.finished ? 'Ganar otra liga automáticamente' : 'Ganar esta liga automáticamente'}</button>
