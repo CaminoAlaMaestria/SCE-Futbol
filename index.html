@@ -1059,7 +1059,7 @@ function openHelp(){
       <h3>Capítulo 2 · Gestión</h3>
       <p>Despacho estilo 2.0, con los botones en dibujos estilo Ghibli de cada apartado, cada uno con su nombre debajo: alineación (pudiendo meter a no convocados), tácticas, fichajes, ventas, caja y decisiones económicas. La taquilla y las vallas solo se cobran en casa; si te pasas con los precios, la afición y los anunciantes huyen, y tu puesto en la clasificación bonifica arriba y penaliza abajo. Gana 3 ligas en el Capítulo 2 y se abrirá el Capítulo 3, la próxima entrega de la saga.</p>
       <h3>Historia de la Liga</h3>
-      <p>En la portada tienes el apartado de historia, con las temporadas de Primera División de la 1928-29 a la 2025-26: podio, puntos, pichichi y su equipo, novedades de cada año, narración en voz y enlaces a las fuentes, que solo se ven en las temporadas ya desbloqueadas. Se desbloquea poco a poco: empiezas con la primera Liga y cada liga que ganes en el Capítulo 1 o en el Capítulo 2 abre una temporada histórica nueva, además de opciones extra como el buscador, el palmarés o la descarga de datos. El archivo histórico va separado del juego, preparado para vivir en su propio GitHub y no saturarlo.</p>
+      <p>En la portada tienes el apartado de historia, con las temporadas de Primera División de la 1928-29 a la 2025-26: podio, puntos, pichichi y su equipo, novedades de cada año, narración en voz y enlaces a las fuentes, que solo se ven en las temporadas ya desbloqueadas. Se desbloquea poco a poco con la regla 3+3+4: cada liga que ganes abre 3 años de historia y la tercera de cada capítulo abre 4, 10 años por temporada, además de opciones extra como el buscador, el palmarés o la descarga de datos. Cada año trae también los campeones de Copa del Rey, Copa de Europa, Recopa y Copa de la UEFA. El archivo histórico va separado del juego, preparado para vivir en su propio GitHub y no saturarlo.</p>
       <h3>Importar escudos y jugadores</h3>
       <p>De serie, los equipos son inventados. Si quieres ligas reales, en «Importar escudos y jugadores» puedes subir los escudos como fotos desde el móvil (una o varias a la vez) e importar plantillas desde un archivo CSV, JSON o texto pegado. Todo queda guardado en tu hueco, como la base de equipos editados, y puedes quitarlo cuando quieras.</p>
       <h3>Campeón y descenso</h3>
@@ -1642,7 +1642,7 @@ function autoWinLeague(s, c){
     ? '🏆 Liga ganada ('+s.titles+'/3): Capítulo 2 desbloqueado'
     : '🏆 Liga ganada automáticamente ('+s.titles+'/3)');
   playChampionVideo(teamById(s,c.teamId),
-    'Cap. 1 · ligas: ' + s.titles + '/3 · temporada histórica desbloqueada', c.season);
+    'Cap. 1 · ligas: ' + s.titles + '/3 · años de historia desbloqueados', c.season);
 }
 /* RAFA1 en el Capítulo 2: el mismo botón, también en el despacho.
    Gana la liga del Capítulo 2 automáticamente (completa las jornadas que
@@ -1684,7 +1684,7 @@ function autoWinLeagueCh2(s){
     ? '🏆 Liga ganada ('+(s.titles2)+'/3): Capítulo 3 desbloqueado'
     : '🏆 Liga del Capítulo 2 ganada automáticamente ('+(s.titles2||0)+'/3)');
   playChampionVideo(teamById(s,c.teamId),
-    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · temporada histórica desbloqueada', c.season);
+    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · años de historia desbloqueados', c.season);
 }
 function finishCh1Round(s, c, userResult){
   const round = c.round;
@@ -1697,7 +1697,7 @@ function finishCh1Round(s, c, userResult){
       s.titles++;
       if (s.titles === 3) toast('🏆 ¡Tercera liga! Capítulo 2 desbloqueado');
       setTimeout(()=>playChampionVideo(teamById(s,c.teamId),
-        'Cap. 1 · ligas: ' + s.titles + '/3 · temporada histórica desbloqueada', c.season), 600);
+        'Cap. 1 · ligas: ' + s.titles + '/3 · años de historia desbloqueados', c.season), 600);
     } else if (c.season <= 2 && userPos(s,c) >= 18){
       setTimeout(()=>playRelegationVideo(teamById(s,c.teamId),
         'Cap. 1 · termina ' + userPos(s,c) + 'º', c.season), 600);
@@ -3503,7 +3503,7 @@ function playCh2Round(s){
     ? '🏆 ¡Tercera liga del Capítulo 2! Capítulo 3 desbloqueado'
     : '🏆 Liga del Capítulo 2 ganada ('+(s.titles2||0)+'/3)');
   if (titleWon) setTimeout(()=>playChampionVideo(teamById(s,c.teamId),
-    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · temporada histórica desbloqueada', c.season), 800);
+    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · años de historia desbloqueados', c.season), 800);
   else if (c.finished && c.season <= 2 && userPos(s,c) >= 18)
     setTimeout(()=>playRelegationVideo(teamById(s,c.teamId),
       'Cap. 2 · termina ' + userPos(s,c) + 'º', c.season), 800);
@@ -3617,9 +3617,11 @@ function renderCh2RoundResults(s, round){
    juego. Cuando ese repositorio exista, basta poner su dirección
    en HISTORY_REPO_URL y el apartado enlazará a él; mientras tanto,
    el botón de descarga genera el JSON para subirlo allí.
-   DESBLOQUEO PROGRESIVO: se empieza con la primera temporada y
-   cada liga ganada (Cap. 1 + Cap. 2) desbloquea una temporada
-   histórica nueva y, en los primeros hitos, opciones extra.
+   Además de la Liga: campeones de Copa del Rey, Copa de Europa,
+   Recopa y Copa de la UEFA de cada temporada (HIST_CUPS).
+   DESBLOQUEO 3+3+4: cada liga ganada abre 3 años de historia y la
+   tercera de cada temporada/capítulo abre 4: 10 años por temporada
+   del juego. Sin ligas ganadas, la Historia está cerrada.
    ============================================================ */
 const HISTORY_REPO_URL = 'https://github.com/CaminoAlaMaestria/SCE-Futbol-Historia';
 const HIST_SOURCES = {
@@ -3635,6 +3637,10 @@ const HIST_SOURCES = {
   varLiga: ['LaLiga y RFEF: implantación del VAR en Primera (2018-19)', 'https://www.laliga.com/noticias/nota-informativa-131'],
   ultima: ['Clasificación final de LaLiga 2025-26', 'https://www.laligaprogramacion.com/blog/clasificacion-final-laliga-2025-26'],
   cromos: ['Cuadernos de Fútbol: el primer álbum de cromos de fútbol en España (1915)', 'https://www.cuadernosdefutbol.com/2011/01/el-primer-album-de-cromos/'],
+  copaDelRey: ['Palmarés de la Copa del Rey: listado de ganadores por año (LaLiga)', 'https://www.laliga.com/noticias/palmares-copa-del-rey'],
+  copaDeEuropa: ['Champions League: cada final, campeones por año (ESPN)', 'https://www.espn.cl/futbol/champions-league/nota/_/id/16673458/champions-league-cada-final-por-ano-historia-copa-de-europa'],
+  recopa: ['Recopa de Europa: palmarés de campeones por temporada', 'https://news.bet365.es/es-es/article/recopa-de-europa-uefa-cup-winners-cup-campeones-datos-historicos-legado/2026022411274494782'],
+  copaUefa: ['Ganadores de la Copa de la UEFA / Europa League por temporada', 'https://www.topendsports.com/es/deportes/futbol/uefa-europa-league/ganadores.htm'],
 };
 const HIST_RAW = [
 "1928-29|10|FC Barcelona|25|Real Madrid|23|Athletic Club|20|Paco Bienzobas|Real Sociedad|14",
@@ -3809,6 +3815,113 @@ const HIST_EXTRA_SOURCES = {
   1973: ['extranjeros'], 1987: ['formato'], 1995: ['tresPuntos','formato'], 1997: ['formato'],
   2018: ['varLiga'], 2025: ['ultima'], 1972: ['cromos'],
 };
+/* Campeones de las otras competiciones por temporada de inicio:
+   [Copa del Rey, Copa de Europa, Recopa, Copa de la UEFA].
+   Vacío = aún no existía, ya no se jugaba o no hubo edición. */
+const HIST_CUPS = {
+1928:["RCD Espanyol","","",""],
+1929:["Athletic Club","","",""],
+1930:["Athletic Club","","",""],
+1931:["Athletic Club","","",""],
+1932:["Athletic Club","","",""],
+1933:["Madrid FC","","",""],
+1934:["Sevilla FC","","",""],
+1935:["Madrid FC","","",""],
+1936:["","","",""],
+1937:["","","",""],
+1938:["Sevilla FC","","",""],
+1939:["RCD Espanyol","","",""],
+1940:["Valencia CF","","",""],
+1941:["FC Barcelona","","",""],
+1942:["Athletic Club","","",""],
+1943:["Athletic Club","","",""],
+1944:["Athletic Club","","",""],
+1945:["Real Madrid","","",""],
+1946:["Real Madrid","","",""],
+1947:["Sevilla FC","","",""],
+1948:["Valencia CF","","",""],
+1949:["Athletic Club","","",""],
+1950:["FC Barcelona","","",""],
+1951:["FC Barcelona","","",""],
+1952:["FC Barcelona","","",""],
+1953:["Valencia CF","","",""],
+1954:["Athletic Club","","",""],
+1955:["Athletic Club","Real Madrid","",""],
+1956:["FC Barcelona","Real Madrid","",""],
+1957:["Athletic Club","Real Madrid","",""],
+1958:["FC Barcelona","Real Madrid","",""],
+1959:["Atlético de Madrid","Real Madrid","",""],
+1960:["Atlético de Madrid","SL Benfica","ACF Fiorentina",""],
+1961:["Real Madrid","SL Benfica","Atlético de Madrid",""],
+1962:["FC Barcelona","AC Milan","Tottenham Hotspur",""],
+1963:["Real Zaragoza","Inter de Milán","Sporting CP",""],
+1964:["Atlético de Madrid","Inter de Milán","West Ham United",""],
+1965:["Real Zaragoza","Real Madrid","Borussia Dortmund",""],
+1966:["Valencia CF","Celtic FC","Bayern de Múnich",""],
+1967:["FC Barcelona","Manchester United","AC Milan",""],
+1968:["Athletic Club","AC Milan","Slovan Bratislava",""],
+1969:["Real Madrid","Feyenoord","Manchester City",""],
+1970:["FC Barcelona","Ajax","Chelsea FC",""],
+1971:["Atlético de Madrid","Ajax","Rangers FC","Tottenham Hotspur"],
+1972:["Athletic Club","Ajax","AC Milan","Liverpool FC"],
+1973:["Real Madrid","Bayern de Múnich","1. FC Magdeburg","Feyenoord"],
+1974:["Real Madrid","Bayern de Múnich","Dinamo de Kiev","Borussia Mönchengladbach"],
+1975:["Atlético de Madrid","Bayern de Múnich","RSC Anderlecht","Liverpool FC"],
+1976:["Real Betis","Liverpool FC","Hamburger SV","Juventus"],
+1977:["FC Barcelona","Liverpool FC","RSC Anderlecht","PSV Eindhoven"],
+1978:["Valencia CF","Nottingham Forest","FC Barcelona","Borussia Mönchengladbach"],
+1979:["Real Madrid","Nottingham Forest","Valencia CF","Eintracht Frankfurt"],
+1980:["FC Barcelona","Liverpool FC","Dinamo Tbilisi","Ipswich Town"],
+1981:["Real Madrid","Aston Villa","FC Barcelona","IFK Göteborg"],
+1982:["FC Barcelona","Hamburger SV","Aberdeen FC","RSC Anderlecht"],
+1983:["Athletic Club","Liverpool FC","Juventus","Tottenham Hotspur"],
+1984:["Atlético de Madrid","Juventus","Everton FC","Real Madrid"],
+1985:["Real Zaragoza","Steaua de Bucarest","Dinamo de Kiev","Real Madrid"],
+1986:["Real Sociedad","FC Porto","Ajax","IFK Göteborg"],
+1987:["FC Barcelona","PSV Eindhoven","KV Mechelen","Bayer Leverkusen"],
+1988:["Real Madrid","AC Milan","FC Barcelona","SSC Napoli"],
+1989:["FC Barcelona","AC Milan","Sampdoria","Juventus"],
+1990:["Atlético de Madrid","Estrella Roja","Manchester United","Inter de Milán"],
+1991:["Atlético de Madrid","FC Barcelona","Werder Bremen","Ajax"],
+1992:["Real Madrid","Olympique de Marsella","Parma AC","Juventus"],
+1993:["Real Zaragoza","AC Milan","Arsenal FC","Inter de Milán"],
+1994:["Deportivo de La Coruña","Ajax","Real Zaragoza","Parma AC"],
+1995:["Atlético de Madrid","Juventus","Paris Saint-Germain","Bayern de Múnich"],
+1996:["FC Barcelona","Borussia Dortmund","FC Barcelona","Schalke 04"],
+1997:["FC Barcelona","Real Madrid","Chelsea FC","Inter de Milán"],
+1998:["Valencia CF","Manchester United","SS Lazio","Parma AC"],
+1999:["RCD Espanyol","Real Madrid","","Galatasaray"],
+2000:["Real Zaragoza","Bayern de Múnich","","Liverpool FC"],
+2001:["Deportivo de La Coruña","Real Madrid","","Feyenoord"],
+2002:["RCD Mallorca","AC Milan","","FC Porto"],
+2003:["Real Zaragoza","FC Porto","","Valencia CF"],
+2004:["Real Betis","Liverpool FC","","CSKA Moscú"],
+2005:["RCD Espanyol","FC Barcelona","","Sevilla FC"],
+2006:["Sevilla FC","AC Milan","","Sevilla FC"],
+2007:["Valencia CF","Manchester United","","Zenit San Petersburgo"],
+2008:["FC Barcelona","FC Barcelona","","Shakhtar Donetsk"],
+2009:["Sevilla FC","Inter de Milán","","Atlético de Madrid"],
+2010:["Real Madrid","FC Barcelona","","FC Porto"],
+2011:["FC Barcelona","Chelsea FC","","Atlético de Madrid"],
+2012:["Atlético de Madrid","Bayern de Múnich","","Chelsea FC"],
+2013:["Real Madrid","Real Madrid","","Sevilla FC"],
+2014:["FC Barcelona","FC Barcelona","","Sevilla FC"],
+2015:["FC Barcelona","Real Madrid","","Sevilla FC"],
+2016:["FC Barcelona","Real Madrid","","Manchester United"],
+2017:["FC Barcelona","Real Madrid","","Atlético de Madrid"],
+2018:["Valencia CF","Liverpool FC","","Chelsea FC"],
+2019:["Real Sociedad","Bayern de Múnich","","Sevilla FC"],
+2020:["FC Barcelona","Chelsea FC","","Villarreal CF"],
+2021:["Real Betis","Real Madrid","","Eintracht Frankfurt"],
+2022:["Real Madrid","Manchester City","","Sevilla FC"],
+2023:["Athletic Club","Real Madrid","","Atalanta"],
+2024:["FC Barcelona","Paris Saint-Germain","","Tottenham Hotspur"],
+2025:["Real Sociedad","Paris Saint-Germain","","Aston Villa"]
+};
+function histCups(h){ const c = HIST_CUPS[h.year] || ['','','',''];
+  return { copaDelRey:c[0]||null, copaDeEuropa:c[1]||null, recopa:c[2]||null, copaUefa:c[3]||null }; }
+function histCupSourceKeys(h){ const c = histCups(h);
+  return ['copaDelRey','copaDeEuropa','recopa','copaUefa'].filter(k=>c[k]); }
 /* Anécdotas dentro de su temporada correspondiente (no en un apartado
    general): se ven y se escuchan solo al abrir ese año ya desbloqueado. */
 const HIST_ANECDOTES = {
@@ -3817,25 +3930,35 @@ const HIST_ANECDOTES = {
 };
 let histIdx = 0, histQuery = '', histDecade = 'all', histRate = 1, histSpeaking = false;
 function histLabel(h){ return h.year + '-' + String((h.year+1)%100).padStart(2,'0'); }
-/* Desbloqueo progresivo: 1 temporada de salida + 1 por liga ganada */
+/* Desbloqueo 3+3+4: cada liga ganada abre 3 años de historia y la
+   tercera de cada temporada/capítulo abre 4 (10 años por temporada). */
 function histTotalTitles(){ const s = slot(); return (s.titles||0) + (s.titles2||0); }
-function histUnlockedCount(){ return Math.min(HIST.length, 1 + histTotalTitles()); }
+function histUnlockedForTitles(titles){
+  const cycles = Math.floor(titles/3), rest = titles%3;
+  return Math.min(HIST.length, cycles*10 + rest*3);
+}
+function histUnlockedCount(){ return histUnlockedForTitles(histTotalTitles()); }
+function histTitlesNeededForIndex(i){
+  let t = histTotalTitles();
+  while (histUnlockedForTitles(t) <= i && histUnlockedForTitles(t) < HIST.length) t++;
+  return t - histTotalTitles();
+}
 function histDownloadJSON(){
   // Solo temporadas desbloqueadas y solo sus fuentes: las de una temporada
   // bloqueada no se pueden ver hasta desbloquearla.
   const unlocked = histUnlockedCount();
   const visible = HIST.slice(0, unlocked);
   const sourceKeys = [...new Set(visible.flatMap(h=>
-    ['historial','pichichi','primera'].concat(HIST_EXTRA_SOURCES[h.year]||[])))];
+    ['historial','pichichi','primera'].concat(histCupSourceKeys(h), HIST_EXTRA_SOURCES[h.year]||[])))];
   const data = {
-    archivo: 'SCE Fútbol · Historia de la Liga (Primera División)',
+    archivo: 'SCE Fútbol · Historia (Liga, Copa del Rey, Copa de Europa, Recopa y Copa de la UEFA)',
     temporadasDesbloqueadas: unlocked + ' de ' + HIST.length,
     temporadas: visible.map(h=>({ temporada: histLabel(h), equipos: h.teams || null,
       campeon: h.champ || null, puntosCampeon: h.champPts || null,
       subcampeon: h.second || null, puntosSubcampeon: h.secondPts || null,
       tercero: h.third || null, puntosTercero: h.thirdPts || null,
       pichichi: h.pichichi || null, equipoPichichi: h.pichichiTeam || null,
-      golesPichichi: h.goals || null, novedad: HIST_NOTES[h.year] || null })),
+      golesPichichi: h.goals || null, ...histCups(h), novedad: HIST_NOTES[h.year] || null })),
     fuentes: sourceKeys.map(k=>HIST_SOURCES[k]).map(([titulo,url])=>({ titulo, url })),
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
@@ -3904,6 +4027,12 @@ function histNarration(i){
       ', con ' + h.secondPts + ', y tercero, ' + h.third + ', con ' + h.thirdPts + '.',
     evolution,
     pichichiTxt,
+    ...(()=>{ const c = histCups(h); const bits = [];
+      if (c.copaDelRey) bits.push('la Copa del Rey la gana ' + c.copaDelRey);
+      if (c.copaDeEuropa) bits.push('la Copa de Europa, ' + c.copaDeEuropa);
+      if (c.recopa) bits.push('la Recopa, ' + c.recopa);
+      if (c.copaUefa) bits.push('la Copa de la UEFA, ' + c.copaUefa);
+      return bits.length ? ['En las otras competiciones: ' + bits.join('; ') + '.'] : []; })(),
     'La novedad de este año: ' + histNovelty(i),
     ...(HIST_ANECDOTES[h.year] ? ['Anécdota de esta temporada: ' + HIST_ANECDOTES[h.year]] : [])
   ];
@@ -3945,7 +4074,8 @@ function histFiltered(){
   return HIST.map((h,i)=>({h,i})).filter(({h})=>{
     if (histDecade !== 'all' && Math.floor(h.year/10)*10 !== +histDecade) return false;
     if (!q) return true;
-    const hay = (histLabel(h)+' '+h.champ+' '+h.second+' '+h.third+' '+h.pichichi+' '+h.pichichiTeam)
+    const cups = i < histUnlockedCount() ? Object.values(histCups(h)).filter(Boolean).join(' ') : '';
+    const hay = (histLabel(h)+' '+h.champ+' '+h.second+' '+h.third+' '+h.pichichi+' '+h.pichichiTeam+' '+cups)
       .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     return hay.includes(q);
   });
@@ -3957,7 +4087,7 @@ function histListHTML(){
   return '<div class="tablewrap" style="padding:0">' + rows.map(({h,i})=>{
     if (i >= unlocked) return `<button class="hist-row" data-hist-locked="${i}">
       <span class="yr">${histLabel(h)}</span><span>🔒 Temporada bloqueada</span>
-      <span class="sub">Gana ${i - unlocked + 1} liga${i-unlocked+1===1?'':'s'} más y se abre esta temporada</span></button>`;
+      <span class="sub">Gana ${histTitlesNeededForIndex(i)} liga${histTitlesNeededForIndex(i)===1?'':'s'} más y se abre esta temporada (3 años por liga, 4 la tercera)</span></button>`;
     if (!h.teams) return `<button class="hist-row ${i===histIdx?'sel':''}" data-hist="${i}">
       <span class="yr">${histLabel(h)}</span><span><b>Sin Liga</b></span>
       <span class="sub">Suspendida por la Guerra Civil</span></button>`;
@@ -3980,6 +4110,13 @@ function histPalmaresHTML(titlesWon){
   </table></div>`;
   const lockedBox = (what, need) => `<div class="panel"><h3>🔒 ${what}</h3>
     <p>Se desbloquea al ganar ${need} ligas en total. Llevas ${titlesWon}: te falta${need-titlesWon===1?'':'n'} ${need-titlesWon}.</p></div>`;
+  const cupNames = { copaDelRey:'Copa del Rey', copaDeEuropa:'Copa de Europa', recopa:'Recopa', copaUefa:'Copa de la UEFA' };
+  const cupTables = Object.keys(cupNames).map(k=>{
+    const counts = {};
+    HIST.slice(0, histUnlockedCount()).forEach(h=>{ const w = histCups(h)[k]; if (w) counts[w]=(counts[w]||0)+1; });
+    const entries = sortDesc(counts);
+    return entries.length ? `<div class="titlebar">${cupNames[k]} · en tus temporadas desbloqueadas</div>${table('Títulos', entries)}` : '';
+  }).join('');
   return `<div class="titlebar">Palmarés de Primera · 1928-29 a 2025-26</div>
     ${titlesWon >= 3
       ? `<p class="section-note">Solo nueve equipos han ganado la Liga en 95 ediciones.</p>${table('Ligas', sortDesc(titles))}`
@@ -3987,19 +4124,32 @@ function histPalmaresHTML(titlesWon){
     <div class="titlebar">Pichichis por equipo</div>
     ${titlesWon >= 4
       ? `<p class="section-note">Los pichichis que ha dado cada equipo; los compartidos cuentan para cada club.</p>${table('Pichichis', sortDesc(pichichis).slice(0,12))}`
-      : lockedBox('Pichichis por equipo', 4)}`;
+      : lockedBox('Pichichis por equipo', 4)}${cupTables}`;
 }
 function renderHistory(i){
   histStopVoice();
   const titlesWon = histTotalTitles();
   const unlocked = histUnlockedCount();
+  if (!unlocked){
+    document.body.className = 'office';
+    $app.innerHTML = `
+    <div class="topbar"><span>Historia</span><span class="box">🔒</span></div>
+    <div class="titlebar">La historia, año a año</div>
+    <div class="greywrap"><div class="panel">
+      <h3>🔒 Gana tu primera liga</h3>
+      <p>La Historia se abre ganando ligas: cada liga ganada desbloquea <b>3 años</b> de historia y la tercera de cada temporada desbloquea <b>4</b>. En total, <b>10 años por temporada</b> del juego: Liga, Copa del Rey, Copa de Europa, Recopa y Copa de la UEFA, con pichichis, novedades, anécdotas, voz y fuentes de cada año desbloqueado.</p>
+    </div>
+    <div class="backrow"><button class="btn primary block" id="histBack">Volver</button></div></div>`;
+    document.getElementById('histBack').addEventListener('click', ()=>{ histStopVoice(); renderCover(); });
+    return;
+  }
   histIdx = clamp(i, 0, unlocked-1);
   const h = HIST[histIdx], label = histLabel(h);
   document.body.className = 'office';
   const narration = histNarration(histIdx);
   const seasonUnlocked = histIdx < unlocked;
   const sourceKeys = seasonUnlocked
-    ? ['historial','pichichi','primera'].concat(HIST_EXTRA_SOURCES[h.year]||[]) : [];
+    ? ['historial','pichichi','primera'].concat(histCupSourceKeys(h), HIST_EXTRA_SOURCES[h.year]||[]) : [];
   const sources = [...new Set(sourceKeys)].map(k=>HIST_SOURCES[k]);
   const decades = [];
   for (let d=1920; d<=2020; d+=10) decades.push(d);
@@ -4009,8 +4159,9 @@ function renderHistory(i){
     <div class="greywrap">
       <div class="panel">
         <h3>Siempre Primera División</h3>
-        <p>De la 1928-29 a la 2025-26: 95 Ligas disputadas y tres suspendidas por la Guerra Civil. Elige temporada y verás el resultado final del podio, el pichichi y su equipo, qué cambió respecto al año anterior y la anécdota del curso. Puedes escucharlo en voz.</p>
-        <p><b>🏆 Ligas ganadas en este hueco: ${titlesWon}</b> (Cap. 1: ${slot().titles||0} · Cap. 2: ${slot().titles2||0}) · <b>Temporadas desbloqueadas: ${unlocked} de ${HIST.length}</b>${unlocked < HIST.length ? ' · Gana una liga más y desbloqueas la temporada ' + histLabel(HIST[unlocked]) + '.' : ' · ¡Archivo completo desbloqueado!'}</p>
+        <p>De la 1928-29 a la 2025-26: 95 Ligas disputadas y tres suspendidas por la Guerra Civil. Elige temporada y verás el podio de Liga, el pichichi, los campeones de Copa del Rey, Copa de Europa, Recopa y Copa de la UEFA, qué cambió respecto al año anterior y la anécdota del curso. Puedes escucharlo en voz.</p>
+        <p><b>🏆 Ligas ganadas en este hueco: ${titlesWon}</b> (Cap. 1: ${slot().titles||0} · Cap. 2: ${slot().titles2||0}) · <b>Temporadas desbloqueadas: ${unlocked} de ${HIST.length}</b>${unlocked < HIST.length ? ' · Gana una liga más y desbloqueas ' + ((titlesWon+1)%3===0 ? '4' : '3') + ' años más, hasta la ' + histLabel(HIST[Math.min(HIST.length, unlocked + ((titlesWon+1)%3===0 ? 4 : 3))-1]) + '.' : ' · ¡Archivo completo desbloqueado!'}</p>
+        <p>Desbloqueo 3+3+4: 3 años por liga ganada y 4 en la tercera de cada temporada, 10 años de historia por temporada del juego.</p>
         <p>Opciones extra: buscador y décadas con 2 ligas · palmarés con 3 · pichichis por equipo con 4 · descarga de datos para el GitHub independiente con 5.</p>
       </div>
       <div class="hist-controls">
@@ -4047,6 +4198,14 @@ function renderHistory(i){
       <div class="panel"><h3>Temporada no disputada</h3>
         <p>La Guerra Civil suspendió la Liga. No hubo campeón, ni clasificación, ni pichichi en la ${label}.</p></div>
       `}
+      ${(()=>{ const c = histCups(h);
+        const rows = [['Copa del Rey',c.copaDelRey],['Copa de Europa',c.copaDeEuropa],['Recopa de Europa',c.recopa],['Copa de la UEFA',c.copaUefa]]
+          .filter(([,w])=>w);
+        return rows.length ? `<div class="titlebar">Otras competiciones · ${label}</div>
+      <div class="tablewrap"><table class="retro">
+        <tr><th style="text-align:left">Competición</th><th style="text-align:left">Campeón</th></tr>
+        ${rows.map(([name,w])=>`<tr><td class="teamcell">${name}</td><td class="teamcell">🏆 ${esc(w)}</td></tr>`).join('')}
+      </table></div>` : ''; })()}
       <div class="panel">
         <h3>Qué cambió este año</h3>
         <p>${esc(histNovelty(histIdx))}</p>
@@ -5021,7 +5180,7 @@ function playChampionSeasonVideo(team, label, season){
   const progress = document.getElementById('champProgress');
   const labelEl = document.getElementById('champLabel');
   labelEl.textContent = ((team && team.name) ? team.name + ' · ' : '') +
-    (label || '').replace(' · temporada histórica desbloqueada', '');
+    (label || '').replace(' · años de historia desbloqueados', '');
   if (!labelEl.textContent) labelEl.classList.add('hidden');
   let done = false;
   const finish = () => {

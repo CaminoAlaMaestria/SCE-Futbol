@@ -6,7 +6,7 @@ Saga de fútbol retro para móvil de **Shadow Codes Estudio**.
 - **Capítulo 2:** gestión estilo PC Fútbol (despacho, alineación, tácticas, fichajes, caja y decisiones económicas).
 - Ganar la liga tres veces en un capítulo desbloquea el siguiente.
 - Siempre en vertical, pensado para móvil.
-- Historia de la Liga desbloqueable temporada a temporada e importación de escudos y plantillas.
+- Historia desbloqueable con la regla 3+3+4 (3 años por liga ganada, 4 en la tercera de cada capítulo: 10 años por temporada), con Liga, Copa del Rey, Copa de Europa, Recopa y Copa de la UEFA; e importación de escudos y plantillas.
 
 ## Cómo jugar
 
