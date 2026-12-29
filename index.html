@@ -329,7 +329,7 @@
   }
   .arcade-btns { display: grid; grid-template-columns: auto auto; gap: .55rem; pointer-events: auto; align-items:end; }
   .arcade-btns button {
-    width: 5rem; height: 5rem; border-radius: 50%; font-size: 1.15rem;
+    width: 5rem; height: 5rem; border-radius: 50%; font-size: 1rem; padding:0;
     font-family: "Barlow Condensed", sans-serif; font-weight: 800; letter-spacing:.04em;
     border: 3px solid rgba(0,0,0,.55); color: #fff; touch-action: none; user-select: none;
     box-shadow: inset 0 -6px 0 rgba(0,0,0,.25), 0 3px 8px rgba(0,0,0,.4);
@@ -1781,7 +1781,7 @@ function renderPreMatch(s, c){
   document.getElementById('pmPlay').addEventListener('click', ()=>{ startArcade.confirmed = true; startArcade(s, c, 'arcade'); });
   document.getElementById('pmMenu').addEventListener('click', renderCh1Hub);
   document.getElementById('pmControls').addEventListener('click', ()=>{
-    document.getElementById('pmNote').textContent = 'Joystick para moverte · TIRO dispara o entra · PASE pasa o cambia de jugador · CORRE mantenido para esprintar. En ordenador: flechas/WASD + Z pase, X tiro, Shift corre.';
+    document.getElementById('pmNote').textContent = 'Joystick para moverte · Con balón TIRO/PASE · Sin balón ENTRADA (puede ser falta) y PRESIÓN (roba sin falta) · CORRE mantenido para esprintar. En ordenador: flechas/WASD + Z pase, X tiro, Shift corre.';
   });
 }
 function startArcade(s, c, mode){
@@ -1827,7 +1827,7 @@ function startArcade(s, c, mode){
       <button class="btn" id="arcSpeed">Velocidad ×1</button>
       <button class="btn red" id="arcExit">${mode==='watch' ? 'Saltar al final' : 'Salir'}</button>
     </div>
-    ${mode==='arcade' ? '<p class="section-note" style="color:#d7e4fb">Joystick para moverte (o flechas/WASD). TIRO dispara o entra a robar; PASE pasa o cambia de jugador defendiendo; CORRE mantenido para esprintar. Atacas hacia arriba.</p>' : ''}`;
+    ${mode==='arcade' ? '<p class="section-note" style="color:#d7e4fb">Joystick para moverte (o flechas/WASD). Con balón: TIRO dispara y PASE pasa. Sin balón: ENTRADA roba rápido pero puede ser falta, y PRESIÓN manda a tus compañeros a robar sin falta. CORRE mantenido para esprintar. Atacas hacia arriba.</p>' : ''}`;
 
   const mkPlayers = (team, side) => { // side: 'user' defiende abajo; 'rival' defiende arriba
     const xi = cpuXI(team);
@@ -1851,7 +1851,7 @@ function startArcade(s, c, mode){
     ball: { x:PW/2, y:PH/2, vx:0, vy:0, owner:null, lastTouch:null, shotBy:null },
     scoreUser:0, scoreRival:0, clock:0, speed:1, paused:false, freeze:0, banner:'', bannerT:0,
     scorers:[], joy:{x:0,y:0,active:false}, keys:{}, controlled:null, over:false, raf:0, lastTs:0,
-    bannerSub:'', cam:{x:PW/2,y:PH/2}, power:1, sprint:false, mins: mode==='arcade'?arcadeCfg.mins:2.5, round:Math.min(c.round,38),
+    bannerSub:'', cam:{x:PW/2,y:PH/2}, power:1, sprint:false, pressureT:0, btnMode:'', mins: mode==='arcade'?arcadeCfg.mins:2.5, round:Math.min(c.round,38),
     rivalMain: similar ? rivalTeam.c2 : rivalTeam.c1, rivalAlt: similar ? rivalTeam.c1 : rivalTeam.c2,
     passTarget:null,
   };
@@ -1901,6 +1901,16 @@ function updateHud(){
     const mm = Math.min(90, Math.floor(A.clock));
     const ss = Math.floor((A.clock - Math.floor(A.clock))*60);
     ck.textContent = String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+  }
+  if (A.mode==='arcade'){
+    const withBall = A.ball.owner && A.ball.owner.side==='user';
+    const mode = withBall ? 'ball' : 'defend';
+    if (A.btnMode !== mode){
+      A.btnMode = mode;
+      const bs = document.getElementById('btnShoot'), bp = document.getElementById('btnPass');
+      if (bs) bs.textContent = withBall ? 'TIRO' : 'ENTRADA';
+      if (bp) bp.textContent = withBall ? 'PASE' : 'PRESIÓN';
+    }
   }
   const hf = document.getElementById('hudHalf');
   if (hf) hf.innerHTML = A.clock < 45 ? '1er<br>TIEMPO' : '2º<br>TIEMPO';
@@ -1979,11 +1989,9 @@ function userPass(){
   const A = arcade; if (!A || A.paused || A.freeze>0) return;
   const owner = A.ball.owner;
   if (!owner || owner.side!=='user'){
-    // Cambiar de jugador controlado (el siguiente más cercano al balón)
-    const sorted = A.players.filter(p=>p.side==='user' && p.pos!=='POR')
-      .sort((a,b)=>dist(a,A.ball)-dist(b,A.ball));
-    const i = sorted.indexOf(A.controlled);
-    A.controlled = sorted[(i+1)%Math.min(4,sorted.length)] || sorted[0];
+    // PRESIÓN: los compañeros más cercanos van a por el balón. Roba sin falta,
+    // más lento y seguro que la entrada.
+    A.pressureT = 1.6;
     return;
   }
   doPass(owner, joyVector());
@@ -2061,6 +2069,7 @@ function stepArcade(dt){
   updateHud();
   if (A.clock >= 90){ endArcade(false); return; }
   const ball = A.ball, owner = ball.owner;
+  if (A.pressureT > 0) A.pressureT -= dt;
   const sprinting = A.mode==='arcade' && (A.sprint || A.keys['shift']) && A.power > 0.02;
   A.sprinting = sprinting;
   A.power = clamp(A.power + (sprinting ? -dt*0.22 : dt*0.13), 0, 1);
@@ -2117,7 +2126,14 @@ function stepArcade(dt){
       const mates = A.players.filter(q=>q.side===p.side && q.pos!=='POR')
         .sort((a,b)=>dist(a,owner)-dist(b,owner));
       const rank = mates.indexOf(p);
-      if (rank === 0 && !(A.mode==='arcade' && p.side==='user')){
+      if (A.mode==='arcade' && p.side==='user' && A.pressureT > 0 && rank <= 1 && p !== A.controlled){
+        // Presión: ir al dueño del balón y robar sin hacer falta
+        tx = owner.x; ty = owner.y; speed = 7.0 + p.level/28;
+        if (dist(p,owner) < 1.8 && p.kickCd<=0 && Math.random() < dt*1.1){
+          ball.owner = p; ball.lastTouch = p; ball.shotBy = null; A.passTarget = null;
+          owner.kickCd = 0.9; A.pressureT = 0;
+        }
+      } else if (rank === 0 && !(A.mode==='arcade' && p.side==='user')){
         tx = owner.x; ty = owner.y; speed = 6.6 + p.level/30;
         if (dist(p,owner) < 1.7 && p.kickCd<=0 && Math.random() < dt*1.5){
           if (Math.random() < 0.4 + (p.level-owner.level)/130){
