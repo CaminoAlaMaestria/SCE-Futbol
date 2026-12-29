@@ -215,6 +215,13 @@
   table.retro tr.me td { background: #fff3b0 !important; }
   table.retro tr.champ td { background: #c9f2b0 !important; }
   table.retro tr.drop td { background: #f6c9c4 !important; }
+  /* Clasificación: nombres abreviados en una línea, columnas numéricas
+     estrechas para que ninguna fila se doble (Rafa, 2026-12-30). */
+  table.retro.clasif { font-size: .82rem; }
+  table.retro.clasif th { padding: .32rem .08rem; font-size: .92rem; }
+  table.retro.clasif td { padding: .32rem .1rem; }
+  table.retro.clasif td.teamcell { white-space: nowrap; }
+  table.retro.clasif .crest { margin-right: .2rem; }
   .crest { vertical-align: middle; margin-right: .45rem; }
 
   .matchrow {
@@ -224,7 +231,7 @@
   }
   .matchrow:nth-child(even) { background: #d7e4f4; }
   .matchrow.me { background: #fff3b0; }
-  .matchrow .t { flex: 1; min-width: 0; }
+  .matchrow .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
   .matchrow .t.r { text-align: right; }
   .matchrow .sc {
     background: #000; color: #ffe600; font-family: "Barlow Condensed", sans-serif;
@@ -806,23 +813,47 @@ function simRestOfRound(s, comp, round, userMatchResult){
 }
 
 /* ---------- Componentes de resultados ---------- */
+/* Nombres cortos de equipo para tablas: escudo y nombre en una sola línea,
+   sin filas de doble altura (Rafa, 2026-12-30). */
+const TEAM_SHORT_NAMES = {
+  'CD Villa Blanca':'Villa Blanca', 'CD Ciudad Condal':'C. Condal',
+  'CD Brisa Marina':'Brisa Marina', 'CD Puente Verde':'Puente Verde',
+  'CD Ría del Norte':'Ría Norte', 'CD Bahía Azul':'Bahía Azul',
+  'CD Ría Celeste':'Ría Celeste', 'CD Torre Azul':'Torre Azul',
+  'CD Isla Roja':'Isla Roja', 'CD Sur Azul':'Sur Azul',
+  'CD Isla Amarilla':'Isla Amar.'
+};
+function teamShortName(name){
+  const n = String(name||'').trim();
+  if (TEAM_SHORT_NAMES[n]) return TEAM_SHORT_NAMES[n];
+  let clean = n.replace(/^(CD|CF|FC|UD|RCD|SD|AD)\s+/i,'').replace(/\s+(de|del|la|el)\s+/gi,' ');
+  if (clean.length <= 12) return clean;
+  const words = clean.split(/\s+/);
+  if (words.length > 1){
+    const room = 12 - words[0].length - 2;
+    if (room >= 3){ const last = words[words.length-1];
+      return words[0] + ' ' + (last.length>room ? last.slice(0,room)+'.' : last); }
+    return words[0].slice(0,10) + ' ' + words[words.length-1][0] + '.';
+  }
+  return clean.slice(0,11) + '.';
+}
 function matchRowHTML(s, m, comp){
   const ht = teamById(s,m.h), at = teamById(s,m.a);
   const played = m.hg !== undefined && m.hg !== null;
   const me = comp && (m.h===comp.teamId || m.a===comp.teamId);
   return `<button class="matchrow ${me?'me':''}" data-match='${esc(JSON.stringify({h:m.h,a:m.a,round:m.round||0}))}'>
-    <span class="t r">${esc(ht.name)} ${crestSVG(ht,26)}</span>
+    <span class="t r">${esc(teamShortName(ht.name))} ${crestSVG(ht,22)}</span>
     <span class="sc ${played?'':'pending'}">${played ? m.hg+' - '+m.ag : 'vs'}</span>
-    <span class="t">${crestSVG(at,26)} ${esc(at.name)}</span>
+    <span class="t">${crestSVG(at,22)} ${esc(teamShortName(at.name))}</span>
   </button>`;
 }
 function fixtureRowHTML(s, f, comp){
   const ht = teamById(s,f.h), at = teamById(s,f.a);
   const me = comp && (f.h===comp.teamId || f.a===comp.teamId);
   return `<div class="matchrow ${me?'me':''}" style="cursor:default">
-    <span class="t r">${esc(ht.name)} ${crestSVG(ht,26)}</span>
+    <span class="t r">${esc(teamShortName(ht.name))} ${crestSVG(ht,22)}</span>
     <span class="sc pending">vs</span>
-    <span class="t">${crestSVG(at,26)} ${esc(at.name)}</span>
+    <span class="t">${crestSVG(at,22)} ${esc(teamShortName(at.name))}</span>
   </div>`;
 }
 /* Detalle de un resultado: goleadores debajo del escudo de su equipo */
@@ -854,11 +885,11 @@ function bindMatchRows(s, comp){
 }
 function tableHTML(s, comp){
   const rows = computeTable(s, comp);
-  return `<div class="tablewrap"><table class="retro">
+  return `<div class="tablewrap"><table class="retro clasif">
     <tr><th>#</th><th style="text-align:left">Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>PTS</th></tr>
     ${rows.map(r=>{ const t = teamById(s,r.id);
       return `<tr class="${r.id===comp.teamId?'me':''} ${r.pos===1?'champ':''} ${r.pos>=18?'drop':''}">
-        <td>${r.pos}</td><td class="teamcell">${crestSVG(t,24)}${esc(t.name)}</td>
+        <td>${r.pos}</td><td class="teamcell">${crestSVG(t,20)}${esc(teamShortName(t.name))}</td>
         <td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gf}</td><td>${r.gc}</td><td><b>${r.pts}</b></td></tr>`;
     }).join('')}
   </table></div>`;
