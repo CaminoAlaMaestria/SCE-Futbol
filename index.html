@@ -296,37 +296,64 @@
   .tag.inj { background:#b71f0e; color:#fff; } .tag.sus { background:#000; color:#ff3b30; }
   .tag.filial { background:#555; color:#fff; }
 
-  /* ---------- Arcade ---------- */
-  .arcadewrap { position: relative; background: #0d3d00; }
-  #arcadeCanvas { display: block; width: 100%; touch-action: none; }
-  .arcade-hud {
-    display: flex; justify-content: space-between; align-items: center; gap: .5rem;
-    background: #000; color: #fff; padding: .35rem .6rem;
-    font-family: "Barlow Condensed", sans-serif; font-style: italic; font-weight: 800; font-size: 1.3rem;
+  /* ---------- Arcade (estilo retro pixel-art) ---------- */
+  .arcadewrap { position: relative; background: #0d3d00; overflow: hidden; }
+  #arcadeCanvas { display: block; width: 100%; touch-action: none; image-rendering: pixelated; }
+  .arcade-scoreboard {
+    position: absolute; top: .45rem; right: .45rem; z-index: 6; display: flex; gap: .35rem;
+    font-family: "Barlow Condensed", sans-serif; pointer-events: none;
   }
-  .arcade-hud .clock { color: #ffe600; }
+  .arcade-scoreboard .sb-clock { background:#000; border:2px solid #333; padding:.1rem .5rem .25rem; text-align:center; }
+  .arcade-scoreboard .sb-time { color:#ff2a1a; font-weight:800; font-size:1.9rem; line-height:1; letter-spacing:.06em; }
+  .arcade-scoreboard .sb-score { color:#fff; font-weight:800; font-size:1rem; line-height:1.15; }
+  .arcade-scoreboard .sb-half { background:#1c4fd6; color:#fff; font-weight:800; font-size:.95rem;
+    padding:.25rem .4rem; text-align:center; line-height:1.1; border:2px solid #0d2a73; }
+  .arcade-scoreboard .sb-crests { position:absolute; top:100%; right:0; margin-top:.35rem; background:rgba(0,0,0,.82);
+    border:2px solid #333; padding:.35rem .45rem; display:flex; gap:.5rem; align-items:flex-start; }
+  .arcade-scoreboard .sb-side { text-align:center; }
+  .arcade-scoreboard .sb-dots { position:relative; width:34px; height:44px; margin:.15rem auto 0; }
+  .arcade-scoreboard .sb-dots i { position:absolute; width:5px; height:5px; border-radius:50%; transform:translate(-50%,-50%); }
   .arcade-controls {
     position: absolute; left: 0; right: 0; bottom: 0; display: flex;
     justify-content: space-between; align-items: flex-end; padding: .8rem;
     pointer-events: none; z-index: 5;
   }
   .joybase {
-    width: 7.5rem; height: 7.5rem; border-radius: 50%; border: 3px solid rgba(255,255,255,.55);
-    background: rgba(0,0,0,.25); position: relative; pointer-events: auto; touch-action: none;
+    width: 8.6rem; height: 8.6rem; border-radius: 50%; border: 3px solid rgba(255,255,255,.75);
+    background: rgba(0,0,0,.18); position: relative; pointer-events: auto; touch-action: none;
   }
   .joyknob {
-    width: 3.2rem; height: 3.2rem; border-radius: 50%; background: rgba(255,255,255,.75);
+    width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.45);
     position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
   }
-  .arcade-btns { display: flex; gap: .7rem; pointer-events: auto; }
+  .arcade-btns { display: grid; grid-template-columns: auto auto; gap: .55rem; pointer-events: auto; align-items:end; }
   .arcade-btns button {
-    width: 5.2rem; height: 5.2rem; border-radius: 50%; font-size: 1.25rem;
-    font-family: "Barlow Condensed", sans-serif; font-style: italic; font-weight: 800;
-    border: 3px solid rgba(255,255,255,.8); color: #fff; touch-action: none; user-select: none;
+    width: 5rem; height: 5rem; border-radius: 50%; font-size: 1.15rem;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 800; letter-spacing:.04em;
+    border: 3px solid rgba(0,0,0,.55); color: #fff; touch-action: none; user-select: none;
+    box-shadow: inset 0 -6px 0 rgba(0,0,0,.25), 0 3px 8px rgba(0,0,0,.4);
   }
-  .arcade-btns .bpass { background: rgba(30,122,0,.8); }
-  .arcade-btns .bshoot { background: rgba(183,31,14,.85); }
-  .arcade-btns button:active { filter: brightness(1.35); }
+  .arcade-btns .bshoot { background: rgba(214,32,24,.92); grid-column: 2; }
+  .arcade-btns .bpass { background: rgba(24,140,52,.92); }
+  .arcade-btns .brun { background: rgba(214,164,32,.95); color:#3a2a00; }
+  .arcade-btns button:active, .arcade-btns button.held { filter: brightness(1.35); }
+  /* Pantalla previa al partido (retro verde/negro) */
+  .prematch { background:#8dff57; min-height:78dvh; padding:.7rem; font-family:"Barlow Condensed",sans-serif; }
+  .prematch .pm-box { background:#000; color:#ff2a1a; padding:1rem .9rem 1.2rem; }
+  .prematch .pm-title { text-align:center; font-size:1.7rem; font-weight:800; letter-spacing:.14em; margin-bottom:.8rem; }
+  .prematch .pm-head { display:flex; gap:1rem; align-items:center; }
+  .prematch .pm-labels { color:#ffe600; font-weight:700; font-size:1.05rem; line-height:1.5; text-align:right; }
+  .prematch .pm-values { font-weight:800; font-size:1.45rem; line-height:1.25; text-transform:uppercase; }
+  .prematch .pm-sec { color:#fff; font-weight:800; letter-spacing:.1em; margin:1.1rem 0 .45rem; font-size:1.1rem; }
+  .prematch .pm-opts { display:flex; gap:.6rem; flex-wrap:wrap; }
+  .prematch .pm-opt { flex:1 1 42%; background:#000; color:#8dff57; border:3px solid #1d7a34; padding:.55rem;
+    font-family:inherit; font-weight:800; font-size:1.25rem; cursor:pointer; }
+  .prematch .pm-opt.sel { border-color:#ff2a1a; color:#ff2a1a; }
+  .prematch .pm-actions { display:flex; gap:.6rem; margin-top:1.3rem; flex-wrap:wrap; }
+  .prematch .pm-act { background:#111; color:#fff; border:3px solid #444; padding:.6rem 1rem;
+    font-family:inherit; font-weight:800; font-size:1.2rem; cursor:pointer; }
+  .prematch .pm-act.play { color:#8dff57; border-color:#1d7a34; }
 
   /* ---------- Modal / toast ---------- */
   .modal-bg { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding: 1rem; }
@@ -1704,26 +1731,94 @@ const FORM_442 = [ // x,y para el equipo que defiende abajo y ataca arriba
   {pos:'DEL', x:26, y:46},{pos:'DEL', x:42, y:46},
 ];
 let arcade = null;
-function startArcade(s, c, mode){
+let arcadeCfg = { mins:3, sound:true };
+function arcadeBeep(freq, dur, type){
+  if (!arcadeCfg.sound) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    arcadeBeep.ctx = arcadeBeep.ctx || new AC();
+    const ctx = arcadeBeep.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'square'; o.frequency.value = freq || 880;
+    g.gain.setValueAtTime(0.05, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.15));
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + (dur || 0.15));
+  } catch(e){}
+}
+
+function renderPreMatch(s, c){
   const f = userFixture(c);
   const homeTeam = teamById(s,f.h), awayTeam = teamById(s,f.a);
   const userIsHome = f.h === c.teamId;
   const userTeam = userIsHome ? homeTeam : awayTeam;
   const rivalTeam = userIsHome ? awayTeam : homeTeam;
   document.body.className = '';
+  const opt = (v,label)=>`<button class="pm-opt ${arcadeCfg.mins===v?'sel':''}" data-mins="${v}">◂ ${label} ▸</button>`;
   $app.innerHTML = `
-    <div class="arcade-hud">
-      <span>${esc(homeTeam.short)} <b id="hudScore">0 - 0</b> ${esc(awayTeam.short)}</span>
-      <span class="clock" id="hudClock">0'</span>
-      <span>${mode==='arcade' ? '🕹️ Arcade' : '👀 Visionado'}</span>
-    </div>
+    <div class="prematch"><div class="pm-box">
+      <div class="pm-title">ORDENADOR</div>
+      <div class="pm-head">
+        <div>${crestSVG(userTeam, 84)}</div>
+        <div class="pm-labels">EQUIPO:<br>JUGADOR:<br>CONTROLES:</div>
+        <div class="pm-values">${esc(userTeam.city)}<br>${esc(userTeam.name)}<br>${esc(s.playerName || 'RAFA')}<br>TÁCTIL</div>
+      </div>
+      <p style="color:#fff;font-weight:700;margin:.7rem 0 0">Rival: ${esc(rivalTeam.name)} · Jornada ${Math.min(c.round,38)} · ${userIsHome?'En casa':'Fuera'}</p>
+      <div class="pm-sec">TIEMPO DE JUEGO</div>
+      <div class="pm-opts">${opt(2,'2 MIN')}${opt(3,'3 MIN')}${opt(5,'5 MIN')}</div>
+      <div class="pm-sec">SONIDOS</div>
+      <div class="pm-opts">
+        <button class="pm-opt ${arcadeCfg.sound?'sel':''}" data-sound="1">◂ SÍ ▸</button>
+        <button class="pm-opt ${!arcadeCfg.sound?'sel':''}" data-sound="0">◂ NO ▸</button>
+      </div>
+      <div class="pm-actions">
+        <button class="pm-act play" id="pmPlay">▶ Jugar</button>
+        <button class="pm-act" id="pmControls">Controles: redefinir</button>
+        <button class="pm-act" id="pmMenu">Menú</button>
+      </div>
+      <p id="pmNote" style="color:#ffe600;font-weight:700;margin:.8rem 0 0"></p>
+    </div></div>`;
+  document.querySelectorAll('[data-mins]').forEach(b=>b.addEventListener('click', ()=>{ arcadeCfg.mins = +b.getAttribute('data-mins'); renderPreMatch(s,c); }));
+  document.querySelectorAll('[data-sound]').forEach(b=>b.addEventListener('click', ()=>{ arcadeCfg.sound = b.getAttribute('data-sound')==='1'; renderPreMatch(s,c); }));
+  document.getElementById('pmPlay').addEventListener('click', ()=>{ startArcade.confirmed = true; startArcade(s, c, 'arcade'); });
+  document.getElementById('pmMenu').addEventListener('click', renderCh1Hub);
+  document.getElementById('pmControls').addEventListener('click', ()=>{
+    document.getElementById('pmNote').textContent = 'Joystick para moverte · TIRO dispara o entra · PASE pasa o cambia de jugador · CORRE mantenido para esprintar. En ordenador: flechas/WASD + Z pase, X tiro, Shift corre.';
+  });
+}
+function startArcade(s, c, mode){
+  if (mode === 'arcade' && !startArcade.confirmed){
+    renderPreMatch(s, c);
+    return;
+  }
+  startArcade.confirmed = false;
+  const f = userFixture(c);
+  const homeTeam = teamById(s,f.h), awayTeam = teamById(s,f.a);
+  const userIsHome = f.h === c.teamId;
+  const userTeam = userIsHome ? homeTeam : awayTeam;
+  const rivalTeam = userIsHome ? awayTeam : homeTeam;
+  document.body.className = '';
+  const dots = (team, flip)=>FORM_442.map(slot=>{
+    const x = flip ? 100-slot.x/PW*100 : slot.x/PW*100;
+    const y = flip ? 100-slot.y/PH*100 : slot.y/PH*100;
+    return `<i style="left:${x}%;top:${y}%;background:${team.c1};border:1px solid ${team.c2}"></i>`;
+  }).join('');
+  $app.innerHTML = `
     <div class="arcadewrap">
+      <div class="arcade-scoreboard">
+        <div class="sb-clock"><div class="sb-time" id="hudClock">00:00</div>
+          <div class="sb-score" id="hudScore">${esc(homeTeam.short)} 0-0 ${esc(awayTeam.short)}</div></div>
+        <div class="sb-half" id="hudHalf">1er<br>TIEMPO</div>
+        <div class="sb-crests">
+          <div class="sb-side">${crestSVG(homeTeam,30)}<div class="sb-dots">${dots(homeTeam,false)}</div></div>
+          <div class="sb-side">${crestSVG(awayTeam,30)}<div class="sb-dots">${dots(awayTeam,true)}</div></div>
+        </div>
+      </div>
       <canvas id="arcadeCanvas" width="680" height="1050"></canvas>
       ${mode==='arcade' ? `<div class="arcade-controls">
         <div class="joybase" id="joyBase"><div class="joyknob" id="joyKnob"></div></div>
         <div class="arcade-btns">
-          <button class="bpass" id="btnPass">PASE</button>
           <button class="bshoot" id="btnShoot">TIRO</button>
+          <button class="bpass" id="btnPass">PASE</button>
+          <button class="brun" id="btnRun">CORRE</button>
         </div>
       </div>` : ''}
     </div>
@@ -1732,7 +1827,7 @@ function startArcade(s, c, mode){
       <button class="btn" id="arcSpeed">Velocidad ×1</button>
       <button class="btn red" id="arcExit">${mode==='watch' ? 'Saltar al final' : 'Salir'}</button>
     </div>
-    ${mode==='arcade' ? '<p class="section-note" style="color:#d7e4fb">Joystick para moverte (o flechas/WASD). PASE pasa o cambia de jugador defendiendo; TIRO dispara o entra a robar. Atacas hacia arriba.</p>' : ''}`;
+    ${mode==='arcade' ? '<p class="section-note" style="color:#d7e4fb">Joystick para moverte (o flechas/WASD). TIRO dispara o entra a robar; PASE pasa o cambia de jugador defendiendo; CORRE mantenido para esprintar. Atacas hacia arriba.</p>' : ''}`;
 
   const mkPlayers = (team, side) => { // side: 'user' defiende abajo; 'rival' defiende arriba
     const xi = cpuXI(team);
@@ -1743,7 +1838,7 @@ function startArcade(s, c, mode){
       const hx = side==='user' ? slot.x : PW - slot.x;
       const hy = side==='user' ? slot.y : PH - slot.y;
       return { id:p.id, name:p.name, pos:p.pos, level:p.level, teamId:team.id, side,
-        x:hx, y:hy, hx, hy, vx:0, vy:0, face: side==='user'?-Math.PI/2:Math.PI/2, num:i+1, kickCd:0 };
+        x:hx, y:hy, hx, hy, vx:0, vy:0, face: side==='user'?-Math.PI/2:Math.PI/2, num:i+1, kickCd:0, anim:Math.random()*6 };
     });
   };
   const userPlayers = mkPlayers(userTeam, 'user');
@@ -1756,10 +1851,13 @@ function startArcade(s, c, mode){
     ball: { x:PW/2, y:PH/2, vx:0, vy:0, owner:null, lastTouch:null, shotBy:null },
     scoreUser:0, scoreRival:0, clock:0, speed:1, paused:false, freeze:0, banner:'', bannerT:0,
     scorers:[], joy:{x:0,y:0,active:false}, keys:{}, controlled:null, over:false, raf:0, lastTs:0,
+    bannerSub:'', cam:{x:PW/2,y:PH/2}, power:1, sprint:false, mins: mode==='arcade'?arcadeCfg.mins:2.5, round:Math.min(c.round,38),
     rivalMain: similar ? rivalTeam.c2 : rivalTeam.c1, rivalAlt: similar ? rivalTeam.c1 : rivalTeam.c2,
     passTarget:null,
   };
   kickoff('user');
+  arcade.banner = '¡A JUGAR!'; arcade.bannerSub = ''; arcade.bannerT = 1.4; arcade.freeze = 1.0;
+  arcadeBeep(1560, 0.25);
   bindArcadeControls();
   arcade.lastTs = performance.now();
   const loop = (ts)=>{
@@ -1786,8 +1884,8 @@ function goalFor(side){ // side marca gol
   const scorer = A.ball.shotBy || A.ball.lastTouch;
   if (side==='user') A.scoreUser++; else A.scoreRival++;
   if (scorer) A.scorers.push({ teamId: scorer.teamId, pid: scorer.id, name: scorer.name, min: clamp(Math.floor(A.clock)+1,1,90) });
-  A.banner = '¡GOL! ' + (scorer ? scorer.name : '');
-  A.bannerT = 2.2;
+  A.banner = '¡GOOOL!'; A.bannerSub = scorer ? scorer.name : '';
+  A.bannerT = 2.2; arcadeBeep(880,0.35); setTimeout(()=>arcadeBeep(1174,0.4),160);
   updateHud();
   kickoff(side==='user' ? 'rival' : 'user');
   A.freeze = 2.2;
@@ -1796,8 +1894,16 @@ function updateHud(){
   const A = arcade; if (!A) return;
   const hg = A.userIsHome ? A.scoreUser : A.scoreRival;
   const ag = A.userIsHome ? A.scoreRival : A.scoreUser;
-  const sc = document.getElementById('hudScore'); if (sc) sc.textContent = hg+' - '+ag;
-  const ck = document.getElementById('hudClock'); if (ck) ck.textContent = Math.min(90, Math.floor(A.clock))+"'";
+  const sc = document.getElementById('hudScore');
+  if (sc) sc.textContent = A.homeTeam.short+' '+hg+'-'+ag+' '+A.awayTeam.short;
+  const ck = document.getElementById('hudClock');
+  if (ck){
+    const mm = Math.min(90, Math.floor(A.clock));
+    const ss = Math.floor((A.clock - Math.floor(A.clock))*60);
+    ck.textContent = String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');
+  }
+  const hf = document.getElementById('hudHalf');
+  if (hf) hf.innerHTML = A.clock < 45 ? '1er<br>TIEMPO' : '2º<br>TIEMPO';
 }
 function bindArcadeControls(){
   const A = arcade;
@@ -1841,6 +1947,15 @@ function bindArcadeControls(){
   };
   press('btnPass', ()=>userPass());
   press('btnShoot', ()=>userShootOrTackle());
+  const runBtn = document.getElementById('btnRun');
+  if (runBtn){
+    const on = e=>{ e.preventDefault(); A.sprint = true; runBtn.classList.add('held'); };
+    const off = ()=>{ A.sprint = false; runBtn.classList.remove('held'); };
+    runBtn.addEventListener('pointerdown', on);
+    runBtn.addEventListener('pointerup', off);
+    runBtn.addEventListener('pointercancel', off);
+    runBtn.addEventListener('pointerleave', off);
+  }
   window.onkeydown = (e)=>{
     A.keys[e.key.toLowerCase()] = true;
     if (e.key==='z' || e.key==='Z') userPass();
@@ -1885,7 +2000,9 @@ function userShootOrTackle(){
       A.ball.owner = me; A.ball.lastTouch = me; A.ball.shotBy=null; A.passTarget=null;
       owner.kickCd = 0.8;
     } else if (Math.random() < 0.22){
-      A.banner = '¡Falta de ' + me.name + '!'; A.bannerT = 1.4; A.freeze = 1.2;
+      A.banner = '¡FALTA!'; A.bannerSub = 'Tiro libre para ' + A.rivalTeam.name;
+      A.bannerT = 1.6; A.freeze = 1.4; arcadeBeep(1560,0.2);
+      me.kickCd = 1.2;
     }
   } else if (!owner && dist(me,A.ball) < 2.0){
     A.ball.owner = me; A.ball.lastTouch = me;
@@ -1940,10 +2057,14 @@ function stepArcade(dt){
   const A = arcade;
   if (A.bannerT > 0) A.bannerT -= dt;
   if (A.freeze > 0){ A.freeze -= dt; return; }
-  A.clock += dt * 0.6; // 90 minutos en 150 segundos
+  A.clock += dt * 90 / (A.mins*60); // 90 minutos en el tiempo elegido (2/3/5 min)
   updateHud();
   if (A.clock >= 90){ endArcade(false); return; }
   const ball = A.ball, owner = ball.owner;
+  const sprinting = A.mode==='arcade' && (A.sprint || A.keys['shift']) && A.power > 0.02;
+  A.sprinting = sprinting;
+  A.power = clamp(A.power + (sprinting ? -dt*0.22 : dt*0.13), 0, 1);
+  for (const p of A.players) p.anim += Math.hypot(p.vx,p.vy) * dt * 1.6;
   // Jugador controlado por el usuario
   if (A.mode==='arcade'){
     if (owner && owner.side==='user') A.controlled = owner;
@@ -1969,8 +2090,9 @@ function stepArcade(dt){
     } else if (p === owner){
       if (isControlled){
         const j = joyVector();
-        p.vx = j.x * (5.4 + p.level/22) * (j.m>0.92?1.22:1);
-        p.vy = j.y * (5.4 + p.level/22) * (j.m>0.92?1.22:1);
+        const boost = A.sprinting ? 1.5 : (j.m>0.92?1.15:1);
+        p.vx = j.x * (5.4 + p.level/22) * boost;
+        p.vy = j.y * (5.4 + p.level/22) * boost;
         if (j.m > 0.15) p.face = Math.atan2(j.y, j.x);
         movePlayer(p, dt); continue;
       }
@@ -2022,7 +2144,7 @@ function stepArcade(dt){
     }
     if (isControlled){
       const j = joyVector();
-      const sp = (5.6 + p.level/22) * (j.m>0.92?1.25:1);
+      const sp = (5.6 + p.level/22) * (A.sprinting ? 1.55 : (j.m>0.92?1.18:1));
       p.vx = j.x*sp; p.vy = j.y*sp;
       if (j.m > 0.15) p.face = Math.atan2(j.y, j.x);
       else p.face = Math.atan2(ball.y-p.y, ball.x-p.x);
@@ -2055,7 +2177,7 @@ function stepArcade(dt){
       if (p.pos==='POR' && isShot && d < 2.6){
         if (Math.random() < 0.35 + p.level/130){
           ball.owner = p; ball.shotBy = null; ball.lastTouch = p; A.passTarget = null;
-          A.banner = '¡Paradón de ' + p.name + '!'; A.bannerT = 1.3;
+          A.banner = '¡QUÉ PARADA!'; A.bannerSub = p.name; A.bannerT = 1.5; arcadeBeep(660,0.18,'triangle');
           // Saque del portero
           setTimeout(()=>{ if (arcade && ball.owner===p) doPass(p, {x:(Math.random()*2-1)*0.6, y:p.side==='user'?-1:1, m:1}); }, 650);
         } else {
@@ -2084,7 +2206,9 @@ function stepArcade(dt){
         const taker = A.players.filter(p=>p.side===side && p.pos!=='POR').sort((a,b)=>dist(a,ball)-dist(b,ball))[0];
         taker.x = ball.x; taker.y = ball.y;
         ball.owner = taker; ball.lastTouch = taker; ball.shotBy = null; A.passTarget = null;
-        A.freeze = 0.55;
+        A.banner = 'SAQUE DE BANDA';
+        A.bannerSub = (side==='user' ? A.userTeam : A.rivalTeam).name;
+        A.bannerT = 1.1; A.freeze = 0.7;
       }
     }
   }
@@ -2099,6 +2223,7 @@ function goalKick(side){
   gk.x = PW/2; gk.y = side==='user' ? PH-6 : 6;
   A.ball.x = gk.x; A.ball.y = gk.y; A.ball.vx=0; A.ball.vy=0;
   A.ball.owner = gk; A.ball.lastTouch = gk; A.ball.shotBy = null; A.passTarget = null;
+  A.banner = 'SAQUE DE PUERTA'; A.bannerSub = (side==='user' ? A.userTeam : A.rivalTeam).name; A.bannerT = 1.0;
   A.freeze = 0.8;
   setTimeout(()=>{ if (arcade && A.ball.owner===gk) doPass(gk, {x:(Math.random()*2-1)*0.7, y:side==='user'?-1:1, m:1}); }, 750);
 }
@@ -2129,96 +2254,174 @@ function endArcade(skip){
   arcade = null;
   finishCh1Round(s, c, result);
 }
+function drawPixelPlayer(ctx, A, p, X, Y, S){
+  const team = p.side==='user' ? A.userTeam : A.rivalTeam;
+  const main = p.pos==='POR' ? '#ffd200' : (p.side==='user' ? team.c1 : A.rivalMain);
+  const alt  = p.pos==='POR' ? '#141414' : (p.side==='user' ? team.c2 : A.rivalAlt);
+  const pattern = p.pos==='POR' ? 'plain' : team.pattern;
+  const cx = X(p.x), feet = Y(p.y) + S*0.95;
+  const w = S*1.5, hgt = S*3.1;              // jugador ~3,1 m de alto en pantalla
+  const speed = Math.hypot(p.vx, p.vy);
+  const run = speed > 0.6 ? Math.sin(p.anim*3.2) : 0;
+  const lean = clamp(p.vx*0.012, -0.14, 0.14);
+  // sombra
+  ctx.beginPath(); ctx.ellipse(cx, feet, w*0.52, S*0.22, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fill();
+  ctx.save();
+  ctx.translate(cx, feet); ctx.transform(1, 0, lean, 1, 0, 0);
+  const px = (x,y,ww,hh,col)=>{ ctx.fillStyle = col; ctx.fillRect(x,y,ww,hh); };
+  const legSwing = run * S*0.34, armSwing = -run * S*0.26;
+  const skin = '#f2c184', hair = '#2a1a0c', boot = '#141414';
+  // piernas (calcetines del color alternativo) y botas
+  px(-w*0.30 + legSwing*0.6, -hgt*0.34, w*0.22, hgt*0.30, alt);
+  px( w*0.08 - legSwing*0.6, -hgt*0.34, w*0.22, hgt*0.30, alt);
+  px(-w*0.34 + legSwing, -hgt*0.07, w*0.30, hgt*0.07, boot);
+  px( w*0.06 - legSwing, -hgt*0.07, w*0.30, hgt*0.07, boot);
+  // pantalón
+  px(-w*0.38, -hgt*0.52, w*0.76, hgt*0.20, p.pos==='POR' ? '#141414' : alt);
+  // brazos
+  px(-w*0.62, -hgt*0.82 + armSwing*0.5, w*0.20, hgt*0.34, main);
+  px( w*0.42, -hgt*0.82 - armSwing*0.5, w*0.20, hgt*0.34, main);
+  px(-w*0.62, -hgt*0.52 + armSwing*0.5, w*0.20, hgt*0.10, skin);
+  px( w*0.42, -hgt*0.52 - armSwing*0.5, w*0.20, hgt*0.10, skin);
+  // camiseta
+  px(-w*0.44, -hgt*0.88, w*0.88, hgt*0.38, main);
+  if (pattern === 'stripes'){
+    for (let i=0;i<3;i++) px(-w*0.44 + i*w*0.32, -hgt*0.88, w*0.16, hgt*0.38, alt);
+  } else if (pattern === 'sash'){
+    ctx.save(); ctx.beginPath(); ctx.rect(-w*0.44,-hgt*0.88,w*0.88,hgt*0.38); ctx.clip();
+    ctx.fillStyle = alt; ctx.beginPath();
+    ctx.moveTo(-w*0.44,-hgt*0.62); ctx.lineTo(w*0.44,-hgt*0.88);
+    ctx.lineTo(w*0.44,-hgt*0.74); ctx.lineTo(-w*0.44,-hgt*0.48); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // dorsal
+  ctx.fillStyle = (main==='#ffffff'||main==='#ffe600'||main==='#ffd200') ? '#14264f' : '#ffffff';
+  ctx.font = `800 ${Math.round(S*0.72)}px "Barlow Condensed", sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(String(p.num), 0, -hgt*0.68);
+  // cabeza y pelo
+  px(-w*0.24, -hgt*1.0, w*0.48, hgt*0.15, skin);
+  px(-w*0.26, -hgt*1.04, w*0.52, hgt*0.07, hair);
+  ctx.restore();
+  // jugador controlado: flecha amarilla encima
+  if (A.mode==='arcade' && p===A.controlled){
+    const ay = feet - hgt - S*0.55 + Math.sin(performance.now()/180)*3;
+    ctx.beginPath();
+    ctx.moveTo(cx - S*0.42, ay); ctx.lineTo(cx + S*0.42, ay); ctx.lineTo(cx, ay + S*0.55);
+    ctx.closePath(); ctx.fillStyle = '#ffe600'; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, feet, w*0.62, S*0.26, 0, 0, Math.PI*2);
+    ctx.strokeStyle = '#ffe600'; ctx.lineWidth = 3; ctx.stroke();
+  }
+}
 function drawArcade(){
   const A = arcade; if (!A) return;
   const cv = document.getElementById('arcadeCanvas'); if (!cv) return;
   const ctx = cv.getContext('2d');
-  const sx = cv.width/PW, sy = cv.height/PH;
-  const X = v=>v*sx, Y = v=>v*sy;
-  // Césped a franjas
-  for (let i=0;i<14;i++){
-    ctx.fillStyle = i%2 ? '#1d7a34' : '#176b2c';
-    ctx.fillRect(0, i*cv.height/14, cv.width, cv.height/14+1);
+  // Cámara con scroll que sigue al balón (zoom: se ven ~49 x 75 m)
+  const S = cv.width / 49;                    // píxeles por metro
+  const viewW = cv.width / S, viewH = cv.height / S;
+  const tx = clamp(A.ball.x, viewW/2 - 4, PW - viewW/2 + 4);
+  const ty = clamp(A.ball.y, viewH/2 - 6, PH - viewH/2 + 6);
+  A.cam.x += (tx - A.cam.x) * 0.08;
+  A.cam.y += (ty - A.cam.y) * 0.08;
+  const camX = clamp(A.cam.x, viewW/2 - 4, PW - viewW/2 + 4);
+  const camY = clamp(A.cam.y, viewH/2 - 6, PH - viewH/2 + 6);
+  const X = v => (v - camX) * S + cv.width/2;
+  const Y = v => (v - camY) * S + cv.height/2;
+  // Césped a franjas (en metros, se mueve con la cámara)
+  ctx.fillStyle = '#14632a'; ctx.fillRect(0,0,cv.width,cv.height);
+  const stripe = 5.25;
+  const yStart = Math.floor((camY - viewH/2) / stripe) * stripe;
+  for (let yy = yStart; yy < camY + viewH/2 + stripe; yy += stripe){
+    if (Math.round(yy/stripe) % 2 === 0) continue;
+    ctx.fillStyle = '#1a7a34';
+    ctx.fillRect(0, Y(yy), cv.width, stripe*S + 1);
   }
-  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 3;
-  ctx.strokeRect(X(1.5), Y(1.5), X(PW-3), Y(PH-3));
+  // Líneas del campo
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3;
+  ctx.strokeRect(X(1.5), Y(1.5), (PW-3)*S, (PH-3)*S);
   ctx.beginPath(); ctx.moveTo(X(1.5), Y(PH/2)); ctx.lineTo(X(PW-1.5), Y(PH/2)); ctx.stroke();
-  ctx.beginPath(); ctx.arc(X(PW/2), Y(PH/2), X(9.15), 0, Math.PI*2); ctx.stroke();
-  // Áreas
+  ctx.beginPath(); ctx.arc(X(PW/2), Y(PH/2), 9.15*S, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(X(PW/2), Y(PH/2), 4, 0, Math.PI*2);
+  ctx.fillStyle = '#fff'; ctx.fill();
   const box = (top)=>{
     const y0 = top ? 1.5 : PH-1.5-16.5;
-    ctx.strokeRect(X(PW/2-20.16), Y(y0), X(40.32), Y(16.5));
+    ctx.strokeRect(X(PW/2-20.16), Y(y0), 40.32*S, 16.5*S);
     const y1 = top ? 1.5 : PH-1.5-5.5;
-    ctx.strokeRect(X(PW/2-9.16), Y(y1), X(18.32), Y(5.5));
+    ctx.strokeRect(X(PW/2-9.16), Y(y1), 18.32*S, 5.5*S);
+    ctx.beginPath(); ctx.arc(X(PW/2), Y(top ? 12.5 : PH-12.5), 4, 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.fill();
   };
   box(true); box(false);
-  // Porterías
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(X(PW/2-3.66), Y(0)-8, X(7.32), 10);
-  ctx.fillRect(X(PW/2-3.66), Y(PH)-2, X(7.32), 10);
-  // Jugadores
-  for (const p of A.players){
-    const team = p.side==='user' ? A.userTeam : A.rivalTeam;
-    const main = p.side==='user' ? team.c1 : A.rivalMain;
-    const alt = p.side==='user' ? team.c2 : A.rivalAlt;
-    const r = X(1.55);
-    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y)+3, r, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, Math.PI*2);
-    ctx.fillStyle = p.pos==='POR' ? '#222222' : main; ctx.fill();
-    if (team.pattern==='stripes' && p.pos!=='POR'){
-      ctx.save(); ctx.clip();
-      ctx.fillStyle = alt;
-      ctx.fillRect(X(p.x)-r*0.55, Y(p.y)-r, r*0.36, r*2);
-      ctx.fillRect(X(p.x)+r*0.2, Y(p.y)-r, r*0.36, r*2);
-      ctx.restore();
-    } else if (p.pos!=='POR'){
-      ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r*0.55, 0, Math.PI*2);
-      ctx.fillStyle = alt; ctx.fill();
-    }
-    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, Math.PI*2);
-    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = (main==='#ffffff'||main==='#ffe600'||main==='#ffd200') && p.pos!=='POR' ? '#14264f' : '#ffffff';
-    ctx.font = `800 ${Math.round(r*1.05)}px "Barlow Condensed", sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(p.num), X(p.x), Y(p.y)+1);
-    if (A.mode==='arcade' && p===A.controlled){
-      ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r+6, 0, Math.PI*2);
-      ctx.strokeStyle = '#ffe600'; ctx.lineWidth = 4; ctx.stroke();
-    }
-  }
+  // Porterías con red
+  const goal = (top)=>{
+    const gy = top ? Y(1.5) : Y(PH-1.5);
+    const dir = top ? -1 : 1;
+    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    ctx.fillRect(X(PW/2-3.66), Math.min(gy, gy + dir*1.6*S), 7.32*S, 1.6*S);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    ctx.strokeRect(X(PW/2-3.66), Math.min(gy, gy + dir*1.6*S), 7.32*S, 1.6*S);
+  };
+  goal(true); goal(false);
+  // Jugadores ordenados por Y (los de abajo tapan a los de arriba)
+  const sorted = A.players.slice().sort((a,b)=>a.y-b.y);
+  for (const p of sorted) drawPixelPlayer(ctx, A, p, X, Y, S);
   // Balón
-  ctx.beginPath(); ctx.arc(X(A.ball.x), Y(A.ball.y), X(0.85), 0, Math.PI*2);
+  ctx.beginPath(); ctx.ellipse(X(A.ball.x), Y(A.ball.y)+S*0.32, S*0.42, S*0.16, 0, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(X(A.ball.x), Y(A.ball.y), S*0.42, 0, Math.PI*2);
   ctx.fillStyle = '#ffffff'; ctx.fill();
   ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.beginPath(); ctx.arc(X(A.ball.x), Y(A.ball.y), X(0.32), 0, Math.PI*2);
+  ctx.beginPath(); ctx.arc(X(A.ball.x), Y(A.ball.y), S*0.16, 0, Math.PI*2);
   ctx.fillStyle = '#222'; ctx.fill();
-  // Nombre del que lleva el balón
-  if (A.ball.owner){
-    ctx.font = '700 24px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(0,0,0,.55)';
-    const label = A.ball.owner.name;
-    const w = ctx.measureText(label).width + 16;
-    ctx.fillRect(X(A.ball.owner.x)-w/2, Y(A.ball.owner.y)-X(3.4)-16, w, 30);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, X(A.ball.owner.x), Y(A.ball.owner.y)-X(3.4));
+  // Barra de potencia (izquierda, segmentada)
+  const barX = 10, barY = 90, barH = cv.height*0.52, segs = 24;
+  ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(barX-3, barY-3, 16, barH+6);
+  for (let i=0;i<segs;i++){
+    const on = A.power * segs > i;
+    const frac = i/(segs-1);
+    ctx.fillStyle = on ? (frac > 0.66 ? '#3ddc3d' : frac > 0.33 ? '#ffe600' : '#ff2a1a') : 'rgba(255,255,255,.14)';
+    const sh = barH/segs;
+    ctx.fillRect(barX, barY + barH - (i+1)*sh + 1, 10, sh - 2);
   }
+  // Nombre del jugador con el balón + jornada (caja negra centrada)
+  if (A.ball.owner && A.bannerT <= 0){
+    const surname = A.ball.owner.name.split(' ').pop().toUpperCase();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 40px "Barlow Condensed", sans-serif';
+    const w = Math.max(ctx.measureText(surname).width + 44, 170);
+    const bx = cv.width/2 - w/2, by = cv.height*0.56;
+    ctx.fillStyle = 'rgba(0,0,0,.88)'; ctx.fillRect(bx, by, w, 52);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(surname, cv.width/2, by + 27);
+    ctx.font = '800 24px "Barlow Condensed", sans-serif';
+    const jw = 150;
+    ctx.fillStyle = 'rgba(0,0,0,.88)'; ctx.fillRect(cv.width/2 - jw/2, by + 56, jw, 34);
+    ctx.fillStyle = '#ffe600'; ctx.fillText('JORNADA ' + A.round, cv.width/2, by + 74);
+  }
+  // Avisos grandes estilo retro
   if (A.bannerT > 0 && A.banner){
-    ctx.font = 'italic 800 64px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(0,0,0,.6)';
-    ctx.fillRect(0, cv.height/2-60, cv.width, 110);
-    ctx.fillStyle = '#ffe600';
-    ctx.fillText(A.banner, cv.width/2, cv.height/2+8);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'italic 800 74px "Barlow Condensed", sans-serif';
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    const by = cv.height*0.40;
+    ctx.strokeText(A.banner, cv.width/2, by);
+    ctx.fillStyle = '#ffe600'; ctx.fillText(A.banner, cv.width/2, by);
+    if (A.bannerSub){
+      ctx.font = '800 38px "Barlow Condensed", sans-serif';
+      const w = Math.max(ctx.measureText(A.bannerSub).width + 44, 200);
+      ctx.fillStyle = 'rgba(0,0,0,.88)'; ctx.fillRect(cv.width/2 - w/2, by + 52, w, 50);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(A.bannerSub, cv.width/2, by + 78);
+    }
   }
   if (A.paused){
     ctx.font = 'italic 800 72px "Barlow Condensed", sans-serif';
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(0,0,0,.55)';
     ctx.fillRect(0, cv.height/2-60, cv.width, 110);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('PAUSA', cv.width/2, cv.height/2+10);
+    ctx.fillText('PAUSA', cv.width/2, cv.height/2+4);
   }
 }
 
