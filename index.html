@@ -1552,7 +1552,7 @@ function renderCh1Hub(){
     const champ = computeTable(s,c)[0];
     const champTeam = teamById(s, champ.id);
     const iWon = champ.id === c.teamId;
-    const relegated = !iWon && pos >= 18 && c.season <= 2;
+    const relegated = !iWon && pos >= 18;
     body = `<div class="panel center">
         <h3>${iWon ? '🏆 ¡Campeón de liga!' : relegated ? '⬇ Descenso' : 'Fin de la temporada'}</h3>
         <div style="margin:.6rem 0">${crestSVG(champTeam, 96)}</div>
@@ -1686,7 +1686,7 @@ function autoWinLeague(s, c){
     ? '🏆 Liga ganada ('+s.titles+'/3): Capítulo 2 desbloqueado'
     : '🏆 Liga ganada automáticamente ('+s.titles+'/3)');
   playChampionVideo(teamById(s,c.teamId),
-    'Cap. 1 · ligas: ' + s.titles + '/3 · años de historia desbloqueados', c.season);
+    'Cap. 1 · ligas: ' + s.titles + '/3 · años de historia desbloqueados', 1);
 }
 /* RAFA1 en el Capítulo 2: el mismo botón, también en el despacho.
    Gana la liga del Capítulo 2 automáticamente (completa las jornadas que
@@ -1728,7 +1728,7 @@ function autoWinLeagueCh2(s){
     ? '🏆 Liga ganada ('+(s.titles2)+'/3): Capítulo 3 desbloqueado'
     : '🏆 Liga del Capítulo 2 ganada automáticamente ('+(s.titles2||0)+'/3)');
   playChampionVideo(teamById(s,c.teamId),
-    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · años de historia desbloqueados', c.season);
+    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · años de historia desbloqueados', 2);
 }
 function finishCh1Round(s, c, userResult){
   const round = c.round;
@@ -1741,10 +1741,10 @@ function finishCh1Round(s, c, userResult){
       s.titles++;
       if (s.titles === 3) toast('🏆 ¡Tercera liga! Capítulo 2 desbloqueado');
       setTimeout(()=>playChampionVideo(teamById(s,c.teamId),
-        'Cap. 1 · ligas: ' + s.titles + '/3 · años de historia desbloqueados', c.season), 600);
-    } else if (c.season <= 2 && userPos(s,c) >= 18){
+        'Cap. 1 · ligas: ' + s.titles + '/3 · años de historia desbloqueados', 1), 600);
+    } else if (userPos(s,c) >= 18){
       setTimeout(()=>playRelegationVideo(teamById(s,c.teamId),
-        'Cap. 1 · termina ' + userPos(s,c) + 'º', c.season), 600);
+        'Cap. 1 · termina ' + userPos(s,c) + 'º', 1), 600);
     }
   }
   ch1ResultsRound = round;
@@ -2897,7 +2897,7 @@ function renderCh2Hub(){
   if (c.finished){
     const champ = computeTable(s,c)[0];
     const champTeam = teamById(s, champ.id);
-    const relegated = champ.id!==c.teamId && pos >= 18 && c.season <= 2;
+    const relegated = champ.id!==c.teamId && pos >= 18;
     main = `<div class="panel center">
       <h3>${champ.id===c.teamId ? '🏆 ¡Campeón de liga!' : relegated ? '⬇ Descenso' : 'Fin de la temporada'}</h3>
       <div style="margin:.6rem 0">${crestSVG(champTeam,96)}</div>
@@ -3547,10 +3547,10 @@ function playCh2Round(s){
     ? '🏆 ¡Tercera liga del Capítulo 2! Capítulo 3 desbloqueado'
     : '🏆 Liga del Capítulo 2 ganada ('+(s.titles2||0)+'/3)');
   if (titleWon) setTimeout(()=>playChampionVideo(teamById(s,c.teamId),
-    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · años de historia desbloqueados', c.season), 800);
-  else if (c.finished && c.season <= 2 && userPos(s,c) >= 18)
+    'Cap. 2 · ligas: ' + (s.titles2||0) + '/3 · años de historia desbloqueados', 2), 800);
+  else if (c.finished && userPos(s,c) >= 18)
     setTimeout(()=>playRelegationVideo(teamById(s,c.teamId),
-      'Cap. 2 · termina ' + userPos(s,c) + 'º', c.season), 800);
+      'Cap. 2 · termina ' + userPos(s,c) + 'º', 2), 800);
 }
 function renderCommentary(s, round, userResult, results, moneyLines, newOut){
   document.body.className = 'office';
@@ -5357,6 +5357,9 @@ function playRelegationVideo(team, label, season){
     });
   }
 }
+/* season = capítulo/temporada del juego (1 o 2), no el número de liga
+   dentro del capítulo: Cap. 1 siempre vídeo temporada 1, Cap. 2 siempre
+   vídeo temporada 2, ganes la liga que ganes dentro de cada uno. */
 function playChampionVideo(team, label, season){
   if (document.getElementById('champOverlay')) return;
   if ((season || 1) <= 2){ playChampionSeasonVideo(team, label, season); return; }
