@@ -694,9 +694,8 @@
   .lh-table:not(.lh-cal) th:nth-child(12),.lh-table:not(.lh-cal) td:nth-child(12){width:7%!important}
   .lh-rol{background:transparent!important;text-align:center}
   .lh-main{align-items:start!important}
-  .lh-aside{position:sticky!important;top:0;height:calc(100dvh - 50px);gap:4px!important;margin-top:2px}
-  @media(orientation:portrait){.lh-aside{height:calc(100dvw - 50px)}}
-  .lh-pitch{flex:1 1 auto!important;height:auto!important;min-height:56px!important}
+  .lh-aside{position:static!important;height:auto!important;gap:6px!important;margin-top:2px}
+  .lh-pitch{flex:none!important;height:148px!important;min-height:100px!important}
   .lh-aside button{padding:4px 2px!important;font-size:clamp(10px,1.3vw,15px)!important}
 </style>
 </head>
@@ -3344,11 +3343,17 @@ function renderLineup(){
     ${out.map((p,i)=>row(p,{ num:'—', zone:null, cls:'lh-out', estado:estadoOf(c,p.id), line:outInfo[i] })).join('')}
     ${!squad.length && !out.length ? `<tr class="lh-sec"><td colspan="${colspan}">Todos los disponibles están convocados.</td></tr>` : ''}
     </table>`;
+  const lhLineX = { POR:8, DEF:24, MED:46, DEL:72 };
+  const lhSeen = {}, lhCount = {};
+  coords.forEach(co=>{ lhCount[co.pos]=(lhCount[co.pos]||0)+1; });
   const dotsHTML = coords.map((coord,ci)=>{
     const idx = slotOf[ci]; const p = xi[idx];
     const sel = lineupSel && lineupSel.zone==='xi' && lineupSel.idx===idx;
+    const li = lhSeen[coord.pos]||0; lhSeen[coord.pos]=li+1;
+    const n = lhCount[coord.pos];
+    const top = n<=1 ? 50 : Math.round(18 + li*(64/(n-1)));
     return `<div class="lh-dot${p.pos==='DEL' ? ' lh-att' : ''}${sel ? ' lh-dot-sel' : ''}"
-      title="${esc(p.name)}" style="left:${100-coord.y}%;top:${coord.x}%"></div>`;
+      title="${esc(p.name)}" style="left:${lhLineX[coord.pos]}%;top:${top}%"></div>`;
   }).join('');
   $app.innerHTML = `<div class="lh-root">
     <header class="lh-head">
