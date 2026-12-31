@@ -495,6 +495,196 @@
     .cover .chapters { margin-top: 1.3rem; gap: .8rem; }
     .cover .slotinfo { margin-top: 1rem; }
   }
+
+  /* ---------- Alineación horizontal (Capítulo 2) ---------- */
+  .lh-root {
+    position: fixed; top: 0; left: 0; width: 100dvw; height: 100dvh; z-index: 55;
+    display: flex; flex-direction: column; padding: 2px 6px 3px;
+    background: radial-gradient(circle at 50% 0, #245b96, #071c36 65%);
+    color: #111; font-family: Arial, Helvetica, sans-serif; overflow: hidden;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .lh-root * {
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .lh-root button { font-family: inherit; min-height: 0; cursor: pointer; }
+  @media (orientation: portrait) {
+    .lh-root {
+      left: 100dvw; width: 100dvh; height: 100dvw;
+      transform: rotate(90deg); transform-origin: top left;
+    }
+  }
+  .lh-head {
+    height: 40px; flex: none; display: flex; align-items: flex-start; gap: 6px;
+    position: relative; color: #fff;
+  }
+  .lh-head-left {
+    flex: 1.25 1 0; min-width: 0; display: flex; align-items: flex-start; gap: 4px;
+  }
+  .lh-crest { flex: none; line-height: 0; padding-top: 1px; }
+  .lh-crest svg, .lh-crest img { display: block; width: 28px; height: auto; }
+  .lh-team {
+    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    text-align: left; padding: 1px 40px 1px 10px;
+    background: linear-gradient(90deg, #5b0d16, #8d1622 70%, transparent);
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+  }
+  .lh-team b { color: #ffb36b; font-size: clamp(10px, 1.35vw, 15px); }
+  .lh-team span {
+    color: #9fd0ff; font-weight: 900; font-size: clamp(9px, 1.1vw, 12px); margin-left: 6px;
+  }
+  .lh-head-center { flex: 1 1 0; min-width: 0; text-align: center; }
+  .lh-head-center h1 {
+    margin: 2px 0 0; font-size: clamp(16px, 2.5vw, 25px); line-height: 1;
+    letter-spacing: .06em; font-style: italic; text-shadow: 2px 2px #000; white-space: nowrap;
+  }
+  .lh-date {
+    font-weight: 900; font-size: clamp(10px, 1.35vw, 15px);
+    text-shadow: 1px 1px #000; white-space: nowrap;
+  }
+  .lh-date b { color: #ff2a2a; }
+  .lh-head-right { flex: .85 1 0; min-width: 0; display: flex; justify-content: flex-end; }
+  .lh-div {
+    min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    text-align: right; padding: 1px 8px 1px 52px; font-weight: 900;
+    text-shadow: 1px 1px #000;
+    background: linear-gradient(90deg, transparent, #c60b1e 25%, #ffc400 60%, #c60b1e);
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .lh-div small { margin-right: 6px; color: #123d6e; text-shadow: none; font-size: clamp(9px, 1.1vw, 12px); }
+  .lh-div span { font-size: clamp(10px, 1.35vw, 15px); }
+  .lh-warn {
+    flex: none; margin: 0 0 4px; padding: 2px 8px; text-align: center;
+    background: #b71f0e; color: #fff; font-weight: 700;
+    font-size: clamp(10px, 1.3vw, 14px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .lh-main {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 22.5%;
+    gap: 8px; align-items: start; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+  }
+  .lh-sheet { background: #fff; border: 2px solid #9db8d2; padding: 3px 6px; min-width: 0; }
+  .lh-table {
+    width: 100%; table-layout: fixed; border-collapse: collapse;
+    font-size: clamp(9px, 1.28vw, 14px); line-height: 1.02; color: #111;
+  }
+  .lh-table th {
+    text-align: left; font-style: italic; padding: 2px 3px; white-space: nowrap; overflow: hidden;
+  }
+  .lh-table td {
+    padding: 1px 3px; border: 1px solid #b8c4c9; white-space: nowrap; overflow: hidden;
+  }
+  .lh-table tr[data-zone] { cursor: pointer; }
+  .lh-table tr.lh-POR td { background: #fff7bd; }
+  .lh-table tr.lh-DEF td { background: #dff2d8; }
+  .lh-table tr.lh-MED td { background: #e2e6ff; }
+  .lh-table tr.lh-DEL td { background: #ffe0d2; }
+  .lh-table tr.lh-bench td { filter: saturate(.55); }
+  .lh-table tr.lh-squad td { filter: saturate(.4); }
+  .lh-table tr.lh-out td { background: #f8d7d2; color: #7a1f16; filter: none; }
+  .lh-table tr.lh-sel td { background: #ffe58a !important; filter: none; font-weight: 900; }
+  .lh-table .lh-sec td {
+    border: 0; text-align: center; font-weight: 900; font-style: italic;
+    font-size: 1.08em; padding: 3px; background: #fff !important; filter: none;
+  }
+  .lh-num { width: 4%; text-align: center; font-weight: 900; }
+  .lh-name { width: 26%; font-weight: 700; text-overflow: ellipsis; }
+  .lh-st { width: 6%; text-align: center; }
+  .lh-rol { width: 10%; background: #7da23a !important; text-align: center; }
+  .lh-dem { width: 8%; font-weight: 900; text-align: center; }
+  .lh-table.lh-cal .lh-num { width: 6%; }
+  .lh-table.lh-cal .lh-name { width: 34%; }
+  .lh-table.lh-cal .lh-dem { width: 12%; }
+  .lh-table.lh-cal .lh-st { width: 14%; }
+  .lh-table.lh-cal .lh-calstars { width: 20%; color: #c47f00; letter-spacing: 1px; }
+  .lh-en { color: #c00; font-weight: 900; }
+  .lh-me { color: #d33; font-weight: 900; }
+  .lh-ef { color: #1769c9; font-weight: 900; }
+  .lh-mo { color: #278a43; font-weight: 900; }
+  .lh-th-en { color: #c00; } .lh-th-me { color: #e67e22; }
+  .lh-th-ef { color: #1769c9; } .lh-th-mo { color: #278a43; }
+  .lh-status { color: #c00; font-weight: 900; font-size: .92em; }
+  .lh-fil { font-size: .78em; font-weight: 700; color: #555; }
+  .lh-mini {
+    position: relative; width: 36px; max-width: 100%; height: 15px; margin: 0 auto;
+    background: linear-gradient(90deg, #6f9f2f 0 50%, #7fae35 50% 100%);
+    border: 1px solid #4c7a1f; overflow: hidden;
+  }
+  .lh-mini::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
+    border-left: 1px solid rgba(255,255,255,.85);
+  }
+  .lh-mini::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px;
+    border: 1px solid rgba(255,255,255,.85); border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .lh-mini i {
+    position: absolute; z-index: 1; width: 5px; height: 5px; border-radius: 50%;
+    background: #ffe600; border: 1px solid #8a6d00; transform: translate(-50%, -50%);
+  }
+  .lh-aside { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; padding-top: 0; margin-top: 2px; }
+  .lh-mode-btn {
+    border: 2px outset #9fc2e5; background: linear-gradient(#315f8d, #173f67); color: #fff;
+    font-weight: 900; text-align: center; padding: 7px 4px;
+    font-size: clamp(11px, 1.5vw, 17px); white-space: nowrap; overflow: hidden;
+  }
+  .lh-mode-btn.lh-on {
+    background: linear-gradient(#ffe259, #f08c00); color: #3a1c00; border-color: #ffe9a8;
+  }
+  .lh-media { color: #bcd2ee; font-weight: 900; }
+  .lh-media-bar {
+    background: #0b2c50; padding: 2px 8px; display: flex; justify-content: space-between; gap: 6px;
+    white-space: nowrap; overflow: hidden; font-size: clamp(10px, 1.35vw, 16px);
+  }
+  .lh-stars { color: #ffd83d; letter-spacing: 2px; }
+  .lh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #000; padding: 3px; }
+  .lh-grid div {
+    background: #0000a8; color: #a9c8ff; text-align: center; font-weight: 900;
+    padding: 7px 2px; font-size: clamp(10px, 1.35vw, 16px); white-space: nowrap; overflow: hidden;
+  }
+  .lh-pitch {
+    position: relative; flex: none; height: 148px; min-height: 100px; overflow: hidden;
+    background: repeating-linear-gradient(90deg, #6f9f2f 0 10%, #7fae35 10% 20%);
+    border: 2px solid #d8e6a0;
+  }
+  .lh-pitch::before { content: ""; position: absolute; inset: 7px; border: 2px solid rgba(255,255,255,.8); }
+  .lh-pitch::after {
+    content: ""; position: absolute; left: 50%; top: 7px; bottom: 7px;
+    border-left: 2px solid rgba(255,255,255,.8);
+  }
+  .lh-circle {
+    position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1;
+    border: 2px solid rgba(255,255,255,.8); border-radius: 50%; transform: translate(-50%, -50%);
+  }
+  .lh-box {
+    position: absolute; top: 50%; width: 12%; height: 44%;
+    border: 2px solid rgba(255,255,255,.8); transform: translateY(-50%);
+  }
+  .lh-box-l { left: 7px; border-left: 0; }
+  .lh-box-r { right: 7px; border-right: 0; }
+  .lh-dot {
+    position: absolute; z-index: 2; width: 11px; height: 11px; border-radius: 50%;
+    background: #39e75f; border: 1px solid #176b2c; transform: translate(-50%, -50%);
+  }
+  .lh-dot.lh-att { border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .lh-dot.lh-dot-sel { background: #fff; width: 15px; height: 15px; border: 2px solid #000; z-index: 3; }
+  .lh-oval {
+    background: radial-gradient(ellipse at 50% 35%, #444, #000 70%); color: #6fc3ff;
+    border: 2px outset #888; border-radius: 999px; text-align: center; font-weight: 900;
+    padding: 8px 4px; font-size: clamp(11px, 1.45vw, 17px);
+    white-space: nowrap; overflow: hidden;
+  }
+  .lh-oval.lh-back { color: #fff; }
+
+  .lh-table:not(.lh-cal) th:nth-child(1),.lh-table:not(.lh-cal) td:nth-child(1){width:5%}
+  .lh-table:not(.lh-cal) th:nth-child(2),.lh-table:not(.lh-cal) td:nth-child(2){width:30%}
+  .lh-table:not(.lh-cal) th:nth-child(n+3):nth-child(-n+10),.lh-table:not(.lh-cal) td:nth-child(n+3):nth-child(-n+10){width:5.6%}
+  .lh-table:not(.lh-cal) th:nth-child(11),.lh-table:not(.lh-cal) td:nth-child(11){width:32px;padding:1px}
+  .lh-table:not(.lh-cal) th:nth-child(12),.lh-table:not(.lh-cal) td:nth-child(12){width:7.2%}
+  .lh-dot.lh-dot-sel{background:#fff;width:15px;height:15px;border:2px solid #000;z-index:3}
 </style>
 </head>
 <body>
@@ -2998,6 +3188,7 @@ function renderCh2Results(){
 
 /* ---------- Alineación ---------- */
 let lineupSel = null; // {zone:'xi'|'bench'|'squad', idx} · squad = no convocados
+let lineupMode = 'parametros'; // 'parametros' | 'calificacion' · persiste entre renders
 function formationCoords(formation){
   const need = FORMATIONS[formation];
   const coords = [{pos:'POR', x:50, y:90}];
@@ -3010,8 +3201,52 @@ function formationCoords(formation){
   row('DEL', need.DEL, 17);
   return coords;
 }
+/* ---------- Alineación horizontal (Capítulo 2) ----------
+   Pantalla aprobada por Rafa (prueba-alineacion-horizontal): tabla blanca
+   pequeña + panel derecho, en horizontal nativo; si el anfitrión mantiene
+   vertical, se rota 90º. Atributos derivados del nivel de forma
+   determinista (hash del id), estables entre renders. */
+function lhHash(str){
+  let h = 2166136261;
+  const s = String(str);
+  for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function lhAttrs(p, ef, estado){
+  const delta = salt => (lhHash(p.id+'|'+salt+'|'+p.pos) % 17) - 8; // -8..+8
+  const attr = (salt, bias) => clamp(clamp(p.level + delta(salt) + bias, p.level-8, p.level+8), 5, 99);
+  const baja = !!(estado && (estado.inj>0 || estado.sus>0));
+  return {
+    en: 90 + (lhHash(p.id+'|EN') % 10), // 90..99
+    ve: attr('VE', p.pos==='DEL' ? 3 : 0),
+    re: attr('RE', 0),
+    ag: attr('AG', p.pos==='DEF' ? 3 : 0),
+    ca: attr('CA', p.pos==='MED' ? 3 : 0),
+    me: p.level,
+    ef: ef,
+    mo: baja ? 55 + (lhHash(p.id+'|MO') % 16) : 85 + (lhHash(p.id+'|MO') % 15)
+  };
+}
+function lhStars(v){
+  const n = clamp(Math.round((v-45)/10), 1, 5);
+  return '★'.repeat(n) + '☆'.repeat(5-n);
+}
+function lhShortName(name){
+  name = String(name || '');
+  if (name.length <= 17) return name;
+  const parts = name.split(/\s+/);
+  if (parts.length > 1){
+    const short = parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
+    if (short.length <= 19) return short;
+    const last = parts[0].charAt(0) + '. ' + parts[parts.length-1];
+    return last.length <= 19 ? last : last.slice(0, 18) + '…';
+  }
+  return name.slice(0, 16) + '…';
+}
 function renderLineup(){
   document.body.className = 'office';
+  const prevMain = document.querySelector('.lh-main');
+  const prevScroll = prevMain ? prevMain.scrollTop : 0;
   const s = slot(); const c = s.ch2; const team = teamById(s,c.teamId);
   ensureLineup(s); save();
   const xi = c.lineup.map(id=>playerById(s,id).player);
@@ -3038,55 +3273,106 @@ function renderLineup(){
   const leftovers = xi.map((p,i)=>i).filter(i=>!slotOf.includes(i));
   coords.forEach((coord,ci)=>{ if (slotOf[ci]===null && leftovers.length) slotOf[ci] = leftovers.shift(); });
   const media = xiMedia(xi);
-  const playerRow = (p, zone, idx) => {
-    const sel = lineupSel && lineupSel.zone===zone && lineupSel.idx===idx;
-    return `<button class="playerrow ${sel?'sel':''}" data-${zone}="${idx}">
-      <span class="pos ${p.pos}">${p.pos}</span><span class="nm">${esc(p.name)}${p.filial?' <span class="tag filial">Filial</span>':''}</span>
-      <span class="lv">${p.level}</span></button>`;
+  const gk = gkOfXI(xi);
+  let rival = null;
+  if (!c.finished && c.round>=1 && c.round<=38){
+    const f = userFixture(c);
+    if (f) rival = teamById(s, f.h===c.teamId ? f.a : f.h);
+  }
+  const cal = lineupMode === 'calificacion';
+  const round = Math.min(c.round, 38);
+  // Índice de cada jugador dentro de su línea (para el punto del ROL).
+  const lineInfo = list => {
+    const counts = {}, seen = {};
+    list.forEach(p=>{ counts[p.pos] = (counts[p.pos]||0) + 1; });
+    return list.map(p=>{
+      const i = seen[p.pos] || 0; seen[p.pos] = i + 1;
+      return { i, n: counts[p.pos] };
+    });
   };
-  const pitchHTML = `<div class="pitch">
-      ${coords.map((coord,ci)=>{
-        const idx = slotOf[ci]; const p = xi[idx];
-        const sel = lineupSel && lineupSel.zone==='xi' && lineupSel.idx===idx;
-        const left = coord.x;
-        const top = coord.y;
-        const improvisedGk = coord.pos==='POR' && p.pos!=='POR';
-        return `<button class="pchip ${sel?'sel':''}" style="left:${left}%;top:${top}%" data-xi="${idx}">
-          <span class="nm">${esc(p.name.split(' ').slice(-1)[0])}</span>
-          <span class="lv"${improvisedGk?' style="color:#ff9a8a"':''}>${improvisedGk ? 'POR · '+effLevel(xi,p)+' ⚠️' : p.pos+' · '+p.level+(p.filial?' · filial':'')}</span>
-        </button>`;
-      }).join('')}
-    </div>`;
-  const listsHTML = `
-      <div class="titlebar">Reservas · convocados</div>
-      <div class="benchlist">${benchSorted.map(({p,i})=>playerRow(p,'bench',i)).join('')}</div>
-      <div class="titlebar">No convocados</div>
-      <div class="benchlist">${squad.length
-        ? squad.map((p,i)=>playerRow(p,'squad',i)).join('')
-        : '<p class="section-note">Todos los disponibles están convocados.</p>'}</div>
-      ${out.length ? `<div class="titlebar">No disponibles</div>
-      <div class="benchlist">${out.map(p=>{ const e=estadoOf(c,p.id);
-        return `<div class="playerrow" style="opacity:.75"><span class="pos ${p.pos}">${p.pos}</span>
-          <span class="nm">${esc(p.name)}</span>
-          ${e.inj>0?'<span class="tag inj">Lesionado '+e.inj+' sem.</span>':''}
-          ${e.sus>0?'<span class="tag sus">Sancionado</span>':''}
-          <span class="lv">${p.level}</span></div>`; }).join('')}</div>` : ''}`;
-  $app.innerHTML = `
-    ${ch2Header(s,'Alineación · '+c.formation)}
-    <div class="greywrap" id="lineupRoot">
-      ${gkOfXI(xi).pos!=='POR' ? `<p class="section-note" style="color:#b71f0e">⚠️ Sin portero: <b>${esc(gkOfXI(xi).name)}</b> (${gkOfXI(xi).pos}) juega de portero y su nivel baja de ${gkOfXI(xi).level} a <b>${effLevel(xi,gkOfXI(xi))}</b>.</p>` : ''}
-      <p class="section-note">Media del once: <b>${media}</b>. Pulsa un jugador y luego otro para intercambiarlos. También puedes meter a un <b>no convocado</b>: selecciónalo y pulsa el titular o reserva al que sustituye (o al revés).</p>
-      <div class="lineup-layout">
-        <div class="lineup-pitchwrap">
-          ${pitchHTML}
-        </div>
-        <div class="lineup-side">${listsHTML}</div>
+  const xiInfo = lineInfo(xi);
+  const benchInfo = lineInfo(benchSorted.map(x=>x.p));
+  const squadInfo = lineInfo(squad);
+  const outInfo = lineInfo(out);
+  const row = (p, o) => {
+    const estado = o.estado || estadoOf(c,p.id);
+    const ef = o.starter ? effLevel(xi,p) : p.level;
+    const a = lhAttrs(p, ef, estado);
+    const sel = o.zone && lineupSel && lineupSel.zone===o.zone && lineupSel.idx===o.idx;
+    const status = estado.inj>0 ? 'lesionado '+estado.inj+' sem.' : (estado.sus>0 ? 'sancionado' : '');
+    const rolX = { POR:12, DEF:32, MED:55, DEL:82 }[p.pos] || 50;
+    const rolY = o.line.n<=1 ? 50 : Math.round(18 + o.line.i*(64/(o.line.n-1)));
+    const dem = esc(p.pos) + (p.filial ? ' <span class="lh-fil">filial</span>' : '');
+    const nameCell = `<td class="lh-name" title="${esc(p.name)}">${esc(lhShortName(p.name))}${status ? ' <span class="lh-status">· '+esc(status)+'</span>' : ''}</td>`;
+    const cells = cal
+      ? `<td class="lh-num">${o.num}</td>${nameCell}<td class="lh-dem">${dem}</td>
+         <td class="lh-st lh-ef">${a.ef}</td><td class="lh-st lh-mo">${a.mo}%</td>
+         <td class="lh-st lh-calstars">${lhStars(a.ef)}</td>`
+      : `<td class="lh-num">${o.num}</td>${nameCell}
+         <td class="lh-st lh-en">${a.en}</td><td class="lh-st">${a.ve}</td>
+         <td class="lh-st">${a.re}</td><td class="lh-st">${a.ag}</td>
+         <td class="lh-st">${a.ca}</td><td class="lh-st lh-me">${a.me}</td>
+         <td class="lh-st lh-ef">${a.ef}</td><td class="lh-st lh-mo">${a.mo}</td>
+         <td class="lh-rol"><svg width="28" height="18" viewBox="0 0 28 18" style="display:block;margin:auto;background:#2f9e44;border:1px solid #fff;outline:1px solid #777"><rect x="1" y="1" width="26" height="16" fill="none" stroke="#fff" stroke-width=".7"/><line x1="14" y1="1" x2="14" y2="17" stroke="#fff" stroke-width=".7"/><circle cx="14" cy="9" r="3" fill="none" stroke="#fff" stroke-width=".7"/><rect x="1" y="5" width="4" height="8" fill="none" stroke="#fff" stroke-width=".7"/><rect x="23" y="5" width="4" height="8" fill="none" stroke="#fff" stroke-width=".7"/><circle cx="${(rolX*28/100).toFixed(1)}" cy="${(rolY*18/100).toFixed(1)}" r="2" fill="#ff2d2d" stroke="#333" stroke-width=".5"/></svg></td>
+         <td class="lh-dem">${dem}</td>`;
+    return `<tr class="lh-${p.pos}${o.cls ? ' '+o.cls : ''}${sel ? ' lh-sel' : ''}"${o.zone ? ` data-zone="${o.zone}" data-idx="${o.idx}"` : ''}>${cells}</tr>`;
+  };
+  const colspan = cal ? 6 : 12;
+  const headRow = cal
+    ? '<tr><th>Nº</th><th>JUGADOR</th><th>DEM</th><th>MEDIA</th><th>MORAL</th><th>CALIFICACIÓN</th></tr>'
+    : `<tr><th>Nº</th><th>JUGADOR</th><th class="lh-th-en">EN</th><th>VE</th><th>RE</th><th>AG</th><th>CA</th>
+       <th class="lh-th-me">ME</th><th class="lh-th-ef">EF</th><th class="lh-th-mo">MO</th><th>ROL</th><th>DEM</th></tr>`;
+  const tableHTMLlh = `<table class="lh-table${cal ? ' lh-cal' : ''}">${headRow}
+    ${xi.map((p,i)=>row(p,{ num:i+1, zone:'xi', idx:i, starter:true, line:xiInfo[i] })).join('')}
+    <tr class="lh-sec"><td colspan="${colspan}">⚽ JUGADORES CONVOCADOS</td></tr>
+    ${benchSorted.map(({p,i},di)=>row(p,{ num:12+di, zone:'bench', idx:i, cls:'lh-bench', line:benchInfo[di] })).join('')}
+    <tr class="lh-sec"><td colspan="${colspan}">⚽ JUGADORES NO CONVOCADOS</td></tr>
+    ${squad.map((p,i)=>row(p,{ num:'—', zone:'squad', idx:i, cls:'lh-squad', line:squadInfo[i] })).join('')}
+    ${out.map((p,i)=>row(p,{ num:'—', zone:null, cls:'lh-out', estado:estadoOf(c,p.id), line:outInfo[i] })).join('')}
+    ${!squad.length && !out.length ? `<tr class="lh-sec"><td colspan="${colspan}">Todos los disponibles están convocados.</td></tr>` : ''}
+    </table>`;
+  const dotsHTML = coords.map((coord,ci)=>{
+    const idx = slotOf[ci]; const p = xi[idx];
+    const sel = lineupSel && lineupSel.zone==='xi' && lineupSel.idx===idx;
+    return `<div class="lh-dot${p.pos==='DEL' ? ' lh-att' : ''}${sel ? ' lh-dot-sel' : ''}"
+      title="${esc(p.name)}" style="left:${100-coord.y}%;top:${coord.x}%"></div>`;
+  }).join('');
+  $app.innerHTML = `<div class="lh-root">
+    <header class="lh-head">
+      <div class="lh-head-left">
+        <div class="lh-crest">${crestSVG(team,28)}</div>
+        <div class="lh-team"><b>${esc(team.name)}</b><span>contra ${esc(rival ? rival.name : '—')}</span></div>
       </div>
-      <div class="backrow">
-        <button class="btn" id="autoXi">Alineación automática</button>
-        <button class="btn primary" id="backHub">Despacho</button>
+      <div class="lh-head-center">
+        <h1>ALINEACIÓN</h1>
+        <div class="lh-date">Jornada <b>${round}</b> · Temporada ${c.season}</div>
       </div>
-    </div>`;
+      <div class="lh-head-right">
+        <div class="lh-div"><small>Capítulo 2</small><span>Semana ${round}</span></div>
+      </div>
+    </header>
+    ${gk.pos!=='POR' ? `<p class="lh-warn">⚠️ Sin portero: ${esc(gk.name)} (${esc(gk.pos)}) juega de portero y su nivel baja de ${gk.level} a ${effLevel(xi,gk)}.</p>` : ''}
+    <main class="lh-main">
+      <section class="lh-sheet">${tableHTMLlh}</section>
+      <aside class="lh-aside">
+        <button type="button" class="lh-mode-btn${cal ? '' : ' lh-on'}" data-lh-act="params">PARÁMETROS</button>
+        <button type="button" class="lh-mode-btn${cal ? ' lh-on' : ''}" data-lh-act="rating">CALIFICACIÓN</button>
+        <div class="lh-media">
+          <div class="lh-media-bar"><span>MEDIA EQUIPO</span><span>${media}</span></div>
+          <div class="lh-media-bar"><span class="lh-stars">${lhStars(media)}</span><span>${esc(c.formation)}</span></div>
+        </div><div>PASE</div><div>REGATE</div><div>REMATE</div><div>ENTRADAS</div><div>TIRO</div></div>
+        <div class="lh-pitch"><div class="lh-circle"></div><div class="lh-box lh-box-l"></div><div class="lh-box lh-box-r"></div>${dotsHTML}</div>
+        <button type="button" class="lh-oval" data-lh-act="training">ENTRENAMIENTO</button>
+        <button type="button" class="lh-oval" data-lh-act="injured">LESIONADOS</button>
+        <button type="button" class="lh-oval" data-lh-act="stats">ESTADÍSTICAS</button>
+        <button type="button" class="lh-oval" data-lh-act="auto">AUTOMÁTICA</button>
+        <button type="button" class="lh-oval lh-back" data-lh-act="back">VOLVER</button>
+      </aside>
+    </main>
+  </div>`;
+  const root = $app.querySelector('.lh-root');
+  const main = root.querySelector('.lh-main');
+  main.scrollTop = prevScroll;
   const squadIds = squad.map(p=>p.id);
   const tap = (zone, idx)=>{
     const swappedXiIdx = zone==='xi' ? idx : (lineupSel && lineupSel.zone==='xi' ? lineupSel.idx : null);
@@ -3116,13 +3402,97 @@ function renderLineup(){
       }
     }
     lineupSel = null; save(); renderLineup();
-    toast('Alineación actualizada');
   };
-  document.querySelectorAll('[data-xi]').forEach(b=>b.addEventListener('click', ()=>tap('xi', parseInt(b.getAttribute('data-xi'),10))));
-  document.querySelectorAll('[data-bench]').forEach(b=>b.addEventListener('click', ()=>tap('bench', parseInt(b.getAttribute('data-bench'),10))));
-  document.querySelectorAll('[data-squad]').forEach(b=>b.addEventListener('click', ()=>tap('squad', parseInt(b.getAttribute('data-squad'),10))));
-  document.getElementById('autoXi').addEventListener('click', ()=>{ autoLineup(s); lineupSel=null; save(); renderLineup(); toast('Mejor once disponible según la formación'); });
-  document.getElementById('backHub').addEventListener('click', ()=>{ lineupSel=null; renderCh2Hub(); });
+  root.querySelectorAll('[data-zone]').forEach(r=>r.addEventListener('click', ()=>{
+    tap(r.getAttribute('data-zone'), parseInt(r.getAttribute('data-idx'),10));
+  }));
+  root.querySelectorAll('[data-lh-act]').forEach(b=>b.addEventListener('click', ()=>{
+    const act = b.getAttribute('data-lh-act');
+    if (act==='params'){ lineupMode = 'parametros'; renderLineup(); }
+    else if (act==='rating'){ lineupMode = 'calificacion'; renderLineup(); }
+    else if (act==='training'){ lineupSel = null; save(); renderTactics(); }
+    else if (act==='injured'){
+      toast(out.length
+        ? 'Bajas: ' + out.map(p=>{ const e=estadoOf(c,p.id);
+            return p.name + (e.inj>0 ? ' (lesionado '+e.inj+' sem.)' : ' (sancionado)'); }).join(', ')
+        : 'Sin lesionados ni sancionados');
+    }
+    else if (act==='stats'){
+      lineupSel = null; save();
+      if (typeof renderCh2Simple==='function' && typeof tableHTML==='function')
+        renderCh2Simple('Clasificación', tableHTML(s,c));
+      else toast('Estadísticas no disponibles');
+    }
+    else if (act==='auto'){
+      autoLineup(s); lineupSel = null; save(); renderLineup();
+      toast('Mejor once disponible según la formación');
+    }
+    else if (act==='back'){ lineupSel = null; save(); renderCh2Hub(); }
+  }));
+  // Sin selección de texto ni copiar de Android dentro de esta pantalla
+  // (listeners colgados del contenedor: mueren con él, no afectan al resto).
+  ['contextmenu','selectstart','dragstart'].forEach(ev=>
+    root.addEventListener(ev, e=>e.preventDefault()));
+  // Arrastre manual con el dedo (fino, con inercia) + pulsación mantenida
+  // en zona superior/inferior para subir/bajar directo, como en la prueba.
+  let drag = null, vel = 0, raf = null, suppressClick = false;
+  let holdTimer = null, holdRaf = null, holdActive = false;
+  const isPortrait = ()=>matchMedia('(orientation: portrait)').matches;
+  const stopHold = ()=>{
+    clearTimeout(holdTimer); holdTimer = null;
+    cancelAnimationFrame(holdRaf); holdRaf = null; holdActive = false;
+  };
+  root.addEventListener('pointerdown', e=>{
+    if (e.button !== undefined && e.button > 0) return;
+    cancelAnimationFrame(raf); raf = null; stopHold();
+    drag = { x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY,
+             t:performance.now(), moved:false };
+    vel = 0;
+    const r = root.getBoundingClientRect();
+    const f = isPortrait() ? (r.right - e.clientX)/r.width
+                           : (e.clientY - r.top)/r.height;
+    const dir = f > .65 ? 1 : (f < .35 ? -1 : 0);
+    if (dir) holdTimer = setTimeout(()=>{
+      holdActive = true; suppressClick = true;
+      const step = ()=>{ main.scrollTop += dir*9; holdRaf = requestAnimationFrame(step); };
+      step();
+    }, 120);
+  });
+  root.addEventListener('pointermove', e=>{
+    if (!drag) return;
+    if (Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy) > 8 && !holdActive){
+      clearTimeout(holdTimer); holdTimer = null; // arrastre, no pulsación
+    }
+    if (holdActive){ drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now(); return; }
+    const d = isPortrait() ? (e.clientX - drag.x) : -(e.clientY - drag.y);
+    if (Math.abs(e.clientX-drag.sx) + Math.abs(e.clientY-drag.sy) > 6){
+      drag.moved = true; suppressClick = true;
+    }
+    const now = performance.now(), dt = Math.max(1, now - drag.t);
+    vel = vel*0.7 + clamp(d/dt*16, -60, 60)*0.3;
+    main.scrollTop += d;
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+  });
+  const endDrag = ()=>{
+    if (!drag) return;
+    const wasHold = holdActive, wasMoved = drag.moved;
+    stopHold(); drag = null;
+    if (suppressClick) setTimeout(()=>{ suppressClick = false; }, 500);
+    if (wasMoved && !wasHold){
+      let v = vel;
+      const step = ()=>{
+        if (Math.abs(v) < .4) return;
+        main.scrollTop += v; v *= .94; raf = requestAnimationFrame(step);
+      };
+      step();
+    }
+  };
+  root.addEventListener('pointerup', endDrag);
+  root.addEventListener('pointercancel', endDrag);
+  root.addEventListener('pointerleave', endDrag);
+  root.addEventListener('click', e=>{
+    if (suppressClick){ e.preventDefault(); e.stopPropagation(); suppressClick = false; }
+  }, true);
 }
 
 /* ---------- Tácticas ---------- */
