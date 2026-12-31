@@ -685,6 +685,19 @@
   .lh-table:not(.lh-cal) th:nth-child(11),.lh-table:not(.lh-cal) td:nth-child(11){width:32px;padding:1px}
   .lh-table:not(.lh-cal) th:nth-child(12),.lh-table:not(.lh-cal) td:nth-child(12){width:7.2%}
   .lh-dot.lh-dot-sel{background:#fff;width:15px;height:15px;border:2px solid #000;z-index:3}
+
+  /* Corrección Rafa 2026-12-31: ROL ajustado al minicampo, panel derecho visible */
+  .lh-table:not(.lh-cal) th:nth-child(1),.lh-table:not(.lh-cal) td:nth-child(1){width:4.5%!important}
+  .lh-table:not(.lh-cal) th:nth-child(2),.lh-table:not(.lh-cal) td:nth-child(2){width:34%!important}
+  .lh-table:not(.lh-cal) th:nth-child(n+3):nth-child(-n+10),.lh-table:not(.lh-cal) td:nth-child(n+3):nth-child(-n+10){width:5.5%!important}
+  .lh-table:not(.lh-cal) th:nth-child(11),.lh-table:not(.lh-cal) td:nth-child(11){width:32px!important;padding:1px!important}
+  .lh-table:not(.lh-cal) th:nth-child(12),.lh-table:not(.lh-cal) td:nth-child(12){width:7%!important}
+  .lh-rol{background:transparent!important;text-align:center}
+  .lh-main{align-items:start!important}
+  .lh-aside{position:sticky!important;top:0;height:calc(100dvh - 50px);gap:4px!important;margin-top:2px}
+  @media(orientation:portrait){.lh-aside{height:calc(100dvw - 50px)}}
+  .lh-pitch{flex:1 1 auto!important;height:auto!important;min-height:56px!important}
+  .lh-aside button{padding:4px 2px!important;font-size:clamp(10px,1.3vw,15px)!important}
 </style>
 </head>
 <body>
@@ -3360,7 +3373,7 @@ function renderLineup(){
         <div class="lh-media">
           <div class="lh-media-bar"><span>MEDIA EQUIPO</span><span>${media}</span></div>
           <div class="lh-media-bar"><span class="lh-stars">${lhStars(media)}</span><span>${esc(c.formation)}</span></div>
-        </div><div>PASE</div><div>REGATE</div><div>REMATE</div><div>ENTRADAS</div><div>TIRO</div></div>
+        </div>
         <div class="lh-pitch"><div class="lh-circle"></div><div class="lh-box lh-box-l"></div><div class="lh-box lh-box-r"></div>${dotsHTML}</div>
         <button type="button" class="lh-oval" data-lh-act="training">ENTRENAMIENTO</button>
         <button type="button" class="lh-oval" data-lh-act="injured">LESIONADOS</button>
