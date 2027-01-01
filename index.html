@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<link rel="icon" href="icon-balon-v4.svg?v=4" type="image/svg+xml" />
+<link rel="icon" href="icon-balon-v5.svg?v=5" type="image/svg+xml" />
 <link rel="preload" as="image" href="assets/ghibli-stadium.webp" />
 <title>SCE Fútbol</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -700,35 +700,27 @@
 </style>
 
 <!-- PWA instalable: pantalla completa sin barra del navegador -->
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 <meta name="theme-color" content="#101418">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="icon-balon-v4.svg?v=4" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-balon-v4.svg?v=4">
-<style>#pwaBar{position:fixed;left:8px;bottom:8px;z-index:9999;display:flex;gap:6px}
-#pwaBar button{background:rgba(13,27,62,.92);color:#ffd21a;border:2px solid #ffd21a;border-radius:999px;padding:7px 12px;font:700 13px Verdana,sans-serif;cursor:pointer}
-@media(display-mode:fullscreen),(display-mode:standalone){#pwaInstall{display:none}}</style>
+<link rel="icon" href="icon-balon-v5.svg?v=5" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-balon-v5.svg?v=5">
 <script>
 (function(){
-  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=3').catch(()=>{}));}
-  let deferred=null;
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
-  addEventListener('DOMContentLoaded',()=>{
-    const bar=document.createElement('div');bar.id='pwaBar';
-    bar.innerHTML='<button id="pwaInstall" type="button">📲 Instalar en el móvil</button><button id="pwaFull" type="button">⛶ Pantalla completa</button>';
-    document.body.appendChild(bar);
-    document.getElementById('pwaFull').onclick=async()=>{
-      try{
-        if(document.fullscreenElement){await document.exitFullscreen();}
-        else{await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});}
-      }catch(e){}
-    };
-    document.getElementById('pwaInstall').onclick=async()=>{
-      if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return;}
-      alert('Para instalarlo: pulsa el menú ⋯ del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Al abrirlo desde el icono se verá a pantalla completa, sin pestañas, como en Play Store.');
-    };
-  });
+  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=5').catch(()=>{}));}
+  let done=false;
+  async function full(){
+    if(done||document.fullscreenElement)return;
+    try{
+      await document.documentElement.requestFullscreen({navigationUI:'hide'});
+      done=true;
+      if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});
+    }catch(e){}
+  }
+  addEventListener('pointerdown',full,{capture:true});
+  addEventListener('touchend',full,{capture:true,passive:true});
+  addEventListener('click',full,{capture:true});
 })();
 </script>
 </head>
