@@ -698,6 +698,39 @@
   .lh-pitch{flex:none!important;height:148px!important;min-height:100px!important}
   .lh-aside button{padding:4px 2px!important;font-size:clamp(10px,1.3vw,15px)!important}
 </style>
+
+<!-- PWA instalable: pantalla completa sin barra del navegador -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1b3e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>#pwaBar{position:fixed;left:8px;bottom:8px;z-index:9999;display:flex;gap:6px}
+#pwaBar button{background:rgba(13,27,62,.92);color:#ffd21a;border:2px solid #ffd21a;border-radius:999px;padding:7px 12px;font:700 13px Verdana,sans-serif;cursor:pointer}
+@media(display-mode:fullscreen),(display-mode:standalone){#pwaInstall{display:none}}</style>
+<script>
+(function(){
+  if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+  addEventListener('DOMContentLoaded',()=>{
+    const bar=document.createElement('div');bar.id='pwaBar';
+    bar.innerHTML='<button id="pwaInstall" type="button">📲 Instalar en el móvil</button><button id="pwaFull" type="button">⛶ Pantalla completa</button>';
+    document.body.appendChild(bar);
+    document.getElementById('pwaFull').onclick=async()=>{
+      try{
+        if(document.fullscreenElement){await document.exitFullscreen();}
+        else{await document.documentElement.requestFullscreen({navigationUI:'hide'});if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});}
+      }catch(e){}
+    };
+    document.getElementById('pwaInstall').onclick=async()=>{
+      if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return;}
+      alert('Para instalarlo: pulsa el menú ⋯ del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Al abrirlo desde el icono se verá a pantalla completa, sin pestañas, como en Play Store.');
+    };
+  });
+})();
+</script>
 </head>
 <body>
 <div id="stage">
@@ -1142,7 +1175,7 @@ let menuOpen = false;
 /* Acceso al Capítulo 3: siempre visible en la portada; desbloqueado (o
    con RAFA1) lleva directo a la temporada 3. */
 function openChapter3(){
-  if (CHAPTER3_URL){ window.open(CHAPTER3_URL, '_blank', 'noopener'); return; }
+  if (CHAPTER3_URL){ window.location.href = CHAPTER3_URL; return; }
   openModal(`<div class="titlebar">Capítulo 3</div>
     <div class="panel center">
       <h3>🏆 ¡Has abierto el Capítulo 3!</h3>
