@@ -1334,7 +1334,7 @@ function openHelp(){
       <h3>Importar escudos y jugadores</h3>
       <p>De serie, los equipos son inventados. Si quieres ligas reales, en «Importar escudos y jugadores» puedes subir los escudos como fotos desde el móvil (una o varias a la vez) e importar plantillas desde un archivo CSV, JSON o texto pegado. Todo queda guardado en tu hueco, como la base de equipos editados, y puedes quitarlo cuando quieras.</p>
       <h3>Campeón y descenso</h3>
-      <p>Si ganas la liga, salta el vídeo de campeones de esa temporada: en la 1, el equipo levanta la copa entre confeti y lo celebra con champán en el vestuario; en la 2, de la copa brota un árbol dorado de luz con hojas cayendo al atardecer mientras el entrenador, su ayudante y el presidente aplauden. Y si terminas en puestos de descenso (18º, 19º o 20º), salta el vídeo del descenso de esa temporada: en la 1, los jugadores hundidos en el césped al atardecer y el entrenador consolándolos; en la 2, el campo inundado de noche bajo la luna, los jugadores flotando hundidos y el entrenador y su ayudante rescatándolos con una cuerda dorada de luz. Tocando en cualquier sitio se saltan y al terminar vuelven solos al juego. En las temporadas siguientes, al ganar la liga salta la celebración con tu equipo saltando y levantando la copa, también saltable.</p>
+      <p>Si ganas la liga, salta el vídeo de campeones de esa temporada: en la 1, el equipo levanta la copa entre confeti y lo celebra con champán en el vestuario; en la 2, provisional y solo la primera escena, de la copa brota un árbol dorado de luz con hojas cayendo al atardecer mientras el entrenador, su ayudante y el presidente aplauden. Y si terminas en puestos de descenso (18º, 19º o 20º), salta el vídeo del descenso de esa temporada: en la 1, los jugadores hundidos en el césped al atardecer y el entrenador consolándolos; en la 2, provisional y solo la primera escena, la lluvia fuerte sobre el campo. La temporada 3 aún no tiene vídeo de descenso. Tocando en cualquier sitio se saltan y al terminar vuelven solos al juego. En las temporadas siguientes, al ganar la liga salta la celebración con tu equipo saltando y levantando la copa, también saltable.</p>
       <h3>Reglas de la casa</h3>
       <p>Los botones + y − van de uno en uno al tocar y siguen solos si los mantienes pulsados. En fichajes, la lista viene desordenada, el precio va según el nivel, de vez en cuando aparece una ganga y pagando la cláusula el fichaje es seguro. Los lesionados y los expulsados con roja quedan fuera de la convocatoria; si faltan jugadores, suben del filial con media 20. Y si te quedas sin porteros, puedes poner a un jugador de campo de portero, pero su nivel en ese puesto baja radicalmente y se nota en la media del equipo.</p>
     </div>
@@ -5699,7 +5699,7 @@ function playChampionSeasonVideo(team, label, season){
     soundBtn.textContent = '▶ Ver la celebración';
     soundBtn.classList.remove('hidden');
   }
-  // Horizontal de Peluche: T1 cava, T2 árbol (provisional, escena 1)
+  // Horizontal de Peluche: T1 cava. T2 árbol SOLO provisional (escena 1), no definitivo.
   loadPartsVideo(video,
     isSeason2 ? 'campeon2-arbol-horizontal' : 'campeon1-cava-horizontal',
     isSeason2 ? 4 : 9,
@@ -5712,26 +5712,26 @@ function playChampionSeasonVideo(team, label, season){
    el Cap. 1 o en el Cap. 2. Son los vídeos de Rafa tal cual, solo
    comprimidos para que carguen ligeros. Temporada 1
    (assets/descenso-temporada1.mp4): jugadores hundidos en el césped al
-   atardecer, uno llorando y el entrenador consolándolos. Temporada 2
-   (assets/descenso-temporada2.mp4): campo inundado de noche bajo la
-   luna, los jugadores flotando hundidos, el 10 llorando, y el
-   entrenador y su ayudante tirando de una cuerda dorada de luz para
-   rescatarlos, con el presidente aplaudiendo al final. En las
-   temporadas siguientes no salta nada al bajar. Tocando en cualquier
+   atardecer, uno llorando y el entrenador consolándolos. Temporada 2:
+   lluvia fuerte, SOLO provisional/único de momento (escena 1), siempre
+   en descenso T2 (Rafa). Temporada 3 aún no tiene vídeo: no salta nada
+   al bajar, no inventar T3. El horizontal de la marea queda subido en
+   assets pero SIN asignar a ninguna temporada (no es el descenso T2
+   definitivo ni el de T3) hasta que Rafa/Peluche digan dónde va. Tocando en cualquier
    sitio se salta, al terminar vuelve solo al juego y si el navegador
    bloquea el sonido arranca en silencio con botón para activarlo sin
    saltarlo. */
 function playRelegationVideo(team, label, season){
+  if ((season || 1) >= 3) return; // T3 aún no tiene vídeo de descenso
   if (document.getElementById('relegationOverlay')) return;
   const isSeason2 = (season || 1) === 2;
-  const isSeason3 = (season || 1) >= 3;
   const ov = document.createElement('div');
   ov.className = 'champ-video-overlay relegation'; ov.id = 'relegationOverlay';
   ov.innerHTML = `
-    <video id="relegationVideo" poster="assets/descenso-temporada${isSeason2 ? 2 : 1}-poster.webp"
+    <video id="relegationVideo" ${isSeason2 ? '' : 'poster="assets/descenso-temporada1-poster.webp"'}
       playsinline preload="auto"
       aria-label="${isSeason2
-        ? 'Vídeo del descenso de la temporada 2: el campo inundado de noche bajo la luna, los jugadores flotando hundidos y el entrenador y su ayudante rescatándolos con una cuerda dorada de luz'
+        ? 'Vídeo provisional del descenso de la temporada 2: lluvia fuerte, solo la primera escena'
         : 'Vídeo del descenso de la temporada 1: los jugadores hundidos en el césped al atardecer y el entrenador consolándolos'}"></video>
     <p class="intro-hint">⬇ Descenso · Toca para saltar</p>
     <p class="champ-video-label" id="relegationLabel"></p>
@@ -5791,12 +5791,14 @@ function playRelegationVideo(team, label, season){
     soundBtn.classList.remove('hidden');
   }
   // T1: vertical anterior sin tocar (sin horizontal todavía).
-  // T2: marea horizontal. T3: lluvia horizontal provisional (escena 1).
-  if (isSeason2 || isSeason3){
+  // T2: lluvia horizontal provisional/única (escena 1), siempre ahí.
+  //     Sin respaldo a la marea: marea no es el descenso T2.
+  // T3: sin vídeo (guard arriba). Marea: subida pero sin asignar.
+  if (isSeason2){
     loadPartsVideo(video,
-      isSeason3 ? 'descenso3-lluvia-horizontal' : 'descenso2-marea-horizontal',
-      isSeason3 ? 5 : 6,
-      'assets/descenso-temporada' + (isSeason3 ? 1 : 2) + '.mp4',
+      'descenso3-lluvia-horizontal', // nombre de archivo heredado; es T2
+      5,
+      '',
       startPlayback);
   } else {
     video.src = 'assets/descenso-temporada1.mp4';
