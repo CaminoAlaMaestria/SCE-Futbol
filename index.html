@@ -5806,17 +5806,20 @@ function playChampionVideo(team, label, season){
 }
 
 /* ============================================================
-   INTRO: el vídeo de Rafa (assets/intro.mp4, tal cual, solo
+   INTRO: vídeo provisional horizontal de Rafa (36 s, solo
    comprimido para que cargue ligero) salta al abrir el juego,
    antes de la portada. Tocando en cualquier sitio se salta y
-   al terminar pasa sola a la portada.
+   al terminar pasa sola a la portada. Se sirve codificado en
+   texto (assets/intro-horizontal.partNN.txt) porque el conector
+   de GitHub no sube binarios; al subir el MP4 definitivo se
+   vuelve a src="assets/intro.mp4".
    ============================================================ */
 function playIntro(){
   if (document.getElementById('introOverlay')) return;
   const ov = document.createElement('div');
   ov.className = 'intro-overlay'; ov.id = 'introOverlay';
   ov.innerHTML = `
-    <video id="introVideo" src="assets/intro.mp4" poster="assets/intro-poster.webp"
+    <video id="introVideo"
       playsinline preload="auto"
       aria-label="Intro de SCE Fútbol: gol en contra, vestuario y despacho del presidente"></video>
     <p class="intro-hint">Toca para saltar la intro</p>
@@ -5853,26 +5856,54 @@ function playIntro(){
     if (video.duration) progress.style.width = (video.currentTime / video.duration * 100) + '%';
   });
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced){
-    // Sin reproducción automática: se ve el fotograma y se elige verla o saltarla
-    soundBtn.textContent = '▶ Ver la intro';
-    soundBtn.classList.remove('hidden');
-    return;
-  }
-  // Primero se intenta con sonido; si el navegador lo bloquea, arranca
-  // en silencio y aparece el botón para activar el sonido sin saltarla.
-  const attempt = video.play();
-  if (attempt && attempt.catch){
-    attempt.catch(() => {
-      if (done) return;
-      video.muted = true;
-      const retry = video.play();
+  const startPlayback = () => {
+    if (done) return;
+    if (reduced){
+      // Sin reproducción automática: se ve el fotograma y se elige verla o saltarla
+      soundBtn.textContent = '▶ Ver la intro';
       soundBtn.classList.remove('hidden');
-      if (retry && retry.catch) retry.catch(() => {
-        soundBtn.textContent = '▶ Ver la intro';
+      return;
+    }
+    // Primero se intenta con sonido; si el navegador lo bloquea, arranca
+    // en silencio y aparece el botón para activar el sonido sin saltarla.
+    const attempt = video.play();
+    if (attempt && attempt.catch){
+      attempt.catch(() => {
+        if (done) return;
+        video.muted = true;
+        const retry = video.play();
+        soundBtn.classList.remove('hidden');
+        if (retry && retry.catch) retry.catch(() => {
+          soundBtn.textContent = '▶ Ver la intro';
+        });
       });
+    }
+  };
+  const b64ToBlob = (text, type) => {
+    const bin = atob(text.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type });
+  };
+  // Póster horizontal (no bloquea: si falla, fondo negro)
+  fetch('assets/intro-horizontal-poster.b64.txt?v=20270102')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { if (!done) video.poster = URL.createObjectURL(b64ToBlob(t, 'image/webp')); })
+    .catch(() => {});
+  Promise.all(Array.from({ length: 9 }, (_, i) =>
+      fetch('assets/intro-horizontal.part' + String(i).padStart(2, '0') + '.txt?v=20270102')
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })))
+    .then(parts => parts.join(''))
+    .then(t => {
+      if (done) return;
+      video.src = URL.createObjectURL(b64ToBlob(t, 'video/mp4'));
+      startPlayback();
+    })
+    .catch(() => {
+      if (done) return;
+      video.src = 'assets/intro.mp4'; // respaldo: intro anterior
+      startPlayback();
     });
-  }
 }
 
 /* ---------- Arranque: intro y después la portada ---------- */
