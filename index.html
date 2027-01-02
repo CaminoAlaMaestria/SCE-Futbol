@@ -5614,13 +5614,29 @@ function drawChampionScene(ctx, W, H, t, team, label){
    como la intro: tocando en cualquier sitio se salta, al terminar
    vuelve solo al juego y si el navegador bloquea el sonido arranca en
    silencio con botón para activarlo sin saltarlo. */
+/* Vídeos horizontales de Peluche servidos en texto por partes
+   (assets/<nombre>.partNN.txt) porque el conector de GitHub no
+   sube binarios; si falla la carga se usa el MP4 anterior. */
+function loadPartsVideo(video, base, count, fallbackSrc, onReady){
+  const b64ToBlob = text => {
+    const bin = atob(text.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: 'video/mp4' });
+  };
+  Promise.all(Array.from({ length: count }, (_, i) =>
+      fetch('assets/' + base + '.part' + String(i).padStart(2, '0') + '.txt?v=20270102b')
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })))
+    .then(parts => { video.src = URL.createObjectURL(b64ToBlob(parts.join(''))); onReady(); })
+    .catch(() => { if (fallbackSrc){ video.src = fallbackSrc; onReady(); } });
+}
 function playChampionSeasonVideo(team, label, season){
   if (document.getElementById('champOverlay')) return;
   const isSeason2 = (season || 1) === 2;
   const ov = document.createElement('div');
   ov.className = 'champ-video-overlay'; ov.id = 'champOverlay';
   ov.innerHTML = `
-    <video id="champVideo" src="assets/campeon-temporada${isSeason2 ? 2 : 1}.mp4" poster="assets/campeon-temporada${isSeason2 ? 2 : 1}-poster.webp"
+    <video id="champVideo" poster="assets/campeon-temporada${isSeason2 ? 2 : 1}-poster.webp"
       playsinline preload="auto"
       aria-label="${isSeason2
         ? 'Vídeo de campeones de la temporada 2: el equipo levanta la copa y de ella brota un árbol dorado de luz con hojas cayendo al atardecer, con el entrenador, su ayudante y el presidente aplaudiendo'
@@ -5664,26 +5680,31 @@ function playChampionSeasonVideo(team, label, season){
     if (video.duration) progress.style.width = (video.currentTime / video.duration * 100) + '%';
   });
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const startPlayback = () => {
+    if (done || reduced) return;
+    const attempt = video.play();
+    if (attempt && attempt.catch){
+      attempt.catch(() => {
+        if (done) return;
+        video.muted = true;
+        const retry = video.play();
+        soundBtn.classList.remove('hidden');
+        if (retry && retry.catch) retry.catch(() => {
+          soundBtn.textContent = '▶ Ver la celebración';
+        });
+      });
+    }
+  };
   if (reduced){
-    // Sin reproducción automática: se ve el fotograma y se elige verlo o saltarlo
     soundBtn.textContent = '▶ Ver la celebración';
     soundBtn.classList.remove('hidden');
-    return;
   }
-  // Primero se intenta con sonido; si el navegador lo bloquea, arranca
-  // en silencio y aparece el botón para activar el sonido sin saltarlo.
-  const attempt = video.play();
-  if (attempt && attempt.catch){
-    attempt.catch(() => {
-      if (done) return;
-      video.muted = true;
-      const retry = video.play();
-      soundBtn.classList.remove('hidden');
-      if (retry && retry.catch) retry.catch(() => {
-        soundBtn.textContent = '▶ Ver la celebración';
-      });
-    });
-  }
+  // Horizontal de Peluche: T1 cava, T2 árbol (provisional, escena 1)
+  loadPartsVideo(video,
+    isSeason2 ? 'campeon2-arbol-horizontal' : 'campeon1-cava-horizontal',
+    isSeason2 ? 4 : 9,
+    'assets/campeon-temporada' + (isSeason2 ? 2 : 1) + '.mp4',
+    startPlayback);
 }
 /* Vídeos del descenso, separados por temporadas y a pantalla completa
    como el de campeones: saltan al terminar la liga en puestos de
@@ -5703,10 +5724,11 @@ function playChampionSeasonVideo(team, label, season){
 function playRelegationVideo(team, label, season){
   if (document.getElementById('relegationOverlay')) return;
   const isSeason2 = (season || 1) === 2;
+  const isSeason3 = (season || 1) >= 3;
   const ov = document.createElement('div');
   ov.className = 'champ-video-overlay relegation'; ov.id = 'relegationOverlay';
   ov.innerHTML = `
-    <video id="relegationVideo" src="assets/descenso-temporada${isSeason2 ? 2 : 1}.mp4" poster="assets/descenso-temporada${isSeason2 ? 2 : 1}-poster.webp"
+    <video id="relegationVideo" poster="assets/descenso-temporada${isSeason2 ? 2 : 1}-poster.webp"
       playsinline preload="auto"
       aria-label="${isSeason2
         ? 'Vídeo del descenso de la temporada 2: el campo inundado de noche bajo la luna, los jugadores flotando hundidos y el entrenador y su ayudante rescatándolos con una cuerda dorada de luz'
@@ -5749,25 +5771,36 @@ function playRelegationVideo(team, label, season){
     if (video.duration) progress.style.width = (video.currentTime / video.duration * 100) + '%';
   });
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const startPlayback = () => {
+    if (done || reduced) return;
+    const attempt = video.play();
+    if (attempt && attempt.catch){
+      attempt.catch(() => {
+        if (done) return;
+        video.muted = true;
+        const retry = video.play();
+        soundBtn.classList.remove('hidden');
+        if (retry && retry.catch) retry.catch(() => {
+          soundBtn.textContent = '▶ Ver el descenso';
+        });
+      });
+    }
+  };
   if (reduced){
-    // Sin reproducción automática: se ve el fotograma y se elige verlo o saltarlo
     soundBtn.textContent = '▶ Ver el descenso';
     soundBtn.classList.remove('hidden');
-    return;
   }
-  // Primero se intenta con sonido; si el navegador lo bloquea, arranca
-  // en silencio y aparece el botón para activar el sonido sin saltarlo.
-  const attempt = video.play();
-  if (attempt && attempt.catch){
-    attempt.catch(() => {
-      if (done) return;
-      video.muted = true;
-      const retry = video.play();
-      soundBtn.classList.remove('hidden');
-      if (retry && retry.catch) retry.catch(() => {
-        soundBtn.textContent = '▶ Ver el descenso';
-      });
-    });
+  // T1: vertical anterior sin tocar (sin horizontal todavía).
+  // T2: marea horizontal. T3: lluvia horizontal provisional (escena 1).
+  if (isSeason2 || isSeason3){
+    loadPartsVideo(video,
+      isSeason3 ? 'descenso3-lluvia-horizontal' : 'descenso2-marea-horizontal',
+      isSeason3 ? 5 : 6,
+      'assets/descenso-temporada' + (isSeason3 ? 1 : 2) + '.mp4',
+      startPlayback);
+  } else {
+    video.src = 'assets/descenso-temporada1.mp4';
+    startPlayback();
   }
 }
 /* season = capítulo/temporada del juego (1 o 2), no el número de liga
@@ -5890,8 +5923,8 @@ function playIntro(){
     .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(t => { if (!done) video.poster = URL.createObjectURL(b64ToBlob(t, 'image/webp')); })
     .catch(() => {});
-  Promise.all(Array.from({ length: 9 }, (_, i) =>
-      fetch('assets/intro-horizontal.part' + String(i).padStart(2, '0') + '.txt?v=20270102')
+  Promise.all(Array.from({ length: 7 }, (_, i) =>
+      fetch('assets/intro-peluche-horizontal.part' + String(i).padStart(2, '0') + '.txt?v=20270102b')
         .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })))
     .then(parts => parts.join(''))
     .then(t => {
